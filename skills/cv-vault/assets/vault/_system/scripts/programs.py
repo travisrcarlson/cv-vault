@@ -22,7 +22,7 @@ class Failed(RuntimeError):
 
 PACKAGE = {  # program: (its name, how to get it)
     "pandoc": ("pandoc", "Mac: brew install pandoc. Linux: apt install pandoc. Windows: winget install JohnMacFarlane.Pandoc"),
-    "soffice": ("LibreOffice", "libreoffice.org/download. Linux: apt install libreoffice-writer"),
+    "soffice": ("LibreOffice", "Mac: brew install --cask libreoffice. Linux: apt install libreoffice-writer. Windows: winget install TheDocumentFoundation.LibreOffice"),
     "pdftotext": ("poppler", "Mac: brew install poppler. Linux: apt install poppler-utils. Windows: winget install oschwartz10612.Poppler"),
     "tesseract": ("tesseract", "Mac: brew install tesseract. Linux: apt install tesseract-ocr. Windows: winget install UB-Mannheim.TesseractOCR"),
 }
@@ -74,6 +74,8 @@ def main() -> int:
     for name, use in NEEDED_FOR.items():
         title, how = PACKAGE[name]
         print(f"{title}: " + ("here" if name not in missing else f"MISSING. Needed for {use}. To get it: {how}"))
+    if missing:
+        print("After installing one, open a new terminal or restart the app you work in. One that was already open may not find it.")
     return int(bool(missing))
 
 
