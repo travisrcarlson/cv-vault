@@ -106,5 +106,16 @@ python3 _system/scripts/vault_check.py outputs ats privacy
 - `vault_check.py ats` checks every CV that hasn't been sent. For one file by itself: `python3 _system/scripts/ats_check.py "<cv.md>"`.
 - The build stops when the text is over the limit. Then cut words: the oldest jobs first, then bullets that say the same twice. Smaller type makes it harder to read, and the limit is there for the reader. A role family or a file can have its own `max-pages`.
 - Look at the finished pages as a picture before you hand them over: page breaks, lone lines, an address that runs over.
-- Read every line once more with its note open, and ask three things. Does the note say this, about the same thing? Does the line say more than the note? Could the owner explain it in an interview? Lines go wrong where two facts share a sentence, because praise for one slides onto the other, and in closing phrases such as "across all sites". Take out what fails.
 - Tell the owner which words from the advert are missing from the CV and letter, and why.
+
+## Hold every line against its notes
+
+Do this last, as a job of its own. Whoever wrote a line reads past its mistakes: in a trial, the writer found every line in order, and each fresh reader found the same three that weren't. So if your app can start a fresh helper, such as a subagent, give it the text and the notes in `uses`, and ask it for every line that fails. If it can't, open each note again, and don't go from memory.
+
+A line stays only if all three answers are yes:
+
+1. Does a note say this, and about the same thing? Where two facts share a sentence, praise for one easily slides onto the other.
+2. Does the note say as much as the line does? Closing phrases such as "across all sites" often have no source.
+3. Could the owner explain it in an interview?
+
+This goes for what a letter says about the employer too. Correct what fails, build again, and tell the owner what you changed.

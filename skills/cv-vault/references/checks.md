@@ -28,7 +28,7 @@ It runs every check that needs no judgement, and prints `OK` or one problem on e
 Then look for what a script can't see:
 
 - two notes that contradict each other;
-- CVs and texts that say something else than their notes, or something grander. Hold every line of each standing CV against its note, as the end of [CVs and letters](cvs-and-letters.md) describes;
+- CVs and texts that say something else than their notes, or something grander. Hold every line of each standing CV against its notes, as the end of [CVs and letters](cvs-and-letters.md) describes;
 - facts in applications already sent that have changed since: see "A fact turns out to be wrong" in [applications](applications.md);
 - confirmed facts that would help and that no CV uses;
 - jobs that overlap or leave a gap the owner should be ready to explain;
