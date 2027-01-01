@@ -138,7 +138,7 @@ def _stamp(md: Path, raw: str, kind: str, root: Path) -> None:
     new = re.sub(r"(?m)^built:.*$", f"built: {today}", head, count=1) if re.search(r"(?m)^built:", head) else \
         re.sub(r"(?m)^(type:.*)$", rf"\1\nbuilt: {today}", head, count=1)
     if new != head:
-        md.write_text(new + raw[len(head):], encoding="utf-8")
+        md.write_text(new + raw[len(head):], encoding="utf-8", newline="\n")
     notes.remember_build(md, root)
 
 
@@ -165,7 +165,7 @@ def build(md: Path, max_pages: int | None = None, ats: bool = True, root: Path =
     try:
         with tempfile.TemporaryDirectory() as tmp:          # build outside the vault; only a good result is copied in
             t = Path(tmp)
-            (t / "in.md").write_text(text, encoding="utf-8")
+            (t / "in.md").write_text(text, encoding="utf-8", newline="\n")
             font = _print_font()
             for points in LETTER_SIZES if letter else (None,):
                 programs.run("pandoc", t / "in.md", "-f", "markdown-auto_identifiers", "--reference-doc", TEMPLATE, "-o", t / "out.docx")

@@ -289,7 +289,7 @@ def write_list(found: Found, folder: Path, day: str | None = None) -> tuple[Path
         more = [f"- and {len(found.others) - 100} more"] if len(found.others) > 100 else []
         lines += ["Not about your career, so not listed above. If one belongs in the vault after all, it can be filed by itself:", ""]
         lines += [f"- {rel}" for rel in found.others[:100]] + more + [""]
-    md.write_text("\n".join(lines), encoding="utf-8")
+    md.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return md, md.with_suffix(".csv")
 
 

@@ -172,7 +172,7 @@ def write_note(path: Path, fields: dict, body: str, update: bool = False, root: 
     if not body.startswith("\n"):
         body = "\n" + body
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"---\n{front}---\n{body}", encoding="utf-8")
+    path.write_text(f"---\n{front}---\n{body}", encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------- what a CV was built from
@@ -208,7 +208,7 @@ def remember_build(md: Path, root: Path = ROOT) -> None:
     names, state = set(used(read_note(md)[0])), built_from(root)
     state[rel] = {OWN_TEXT: fingerprint(Path(md)), **{p.stem: fingerprint(p) for p, _, _ in iter_notes(root) if p.stem in names}}
     (root / BUILT).parent.mkdir(parents=True, exist_ok=True)
-    (root / BUILT).write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    (root / BUILT).write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------- index and log
@@ -262,13 +262,13 @@ def rebuild_index(root: Path = ROOT) -> int:
         parts += lines + ([""] if lines else [])
     outputs = sorted(p for p in (root / "outputs").rglob("*") if p.is_file()) if (root / "outputs").is_dir() else []
     parts += ["## Outputs", ""] + [f"- [[{p.relative_to(root).as_posix()}|{p.name}]]" for p in outputs]
-    (root / "index.md").write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
+    (root / "index.md").write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8", newline="\n")
     return count
 
 
 def append_log(root: Path, op: str, subject: str, lines: list[str]) -> None:
     entry = f"\n## [{dt.date.today().isoformat()}] {op} | {subject}\n" + "".join(f"- {l}\n" for l in lines)
-    with (root / "log.md").open("a", encoding="utf-8") as f:
+    with (root / "log.md").open("a", encoding="utf-8", newline="\n") as f:
         f.write(entry)
 
 

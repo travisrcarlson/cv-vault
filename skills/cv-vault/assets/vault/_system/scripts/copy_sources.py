@@ -92,7 +92,7 @@ def copy_approved(list_csv: Path, root: Path, approved_by: str, leave_out: tuple
         copied += 1
         if copied % batch == 0:
             time.sleep(pause)
-    list_csv.write_text("\n".join([f"# approved: yes | {approved_by}", *lines]) + "\n", encoding="utf-8")
+    list_csv.write_text("\n".join([f"# approved: yes | {approved_by}", *lines]) + "\n", encoding="utf-8", newline="\n")
     return copied
 
 

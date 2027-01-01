@@ -77,6 +77,13 @@ class Notes(VaultCase):
 
 
 class IndexAndLog(VaultCase):
+    def test_files_have_the_same_line_ends_on_every_computer(self):
+        path = self.skill("Bookkeeping")
+        notes.rebuild_index(self.root)
+        notes.append_log(self.root, "documents", "x", ["y"])
+        for written in (path, self.root / "index.md", self.root / "log.md"):
+            self.assertNotIn(b"\r", written.read_bytes(), written.name)
+
     def test_the_index_lists_every_note_with_its_first_sentence(self):
         before = notes.rebuild_index(self.root)
         self.note("wiki/skills/Café work.md", {"type": "skill", "status": "to-confirm", "evidence": [], "category": "soft", "level": ""},

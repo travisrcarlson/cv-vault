@@ -75,7 +75,7 @@ class Update(VaultCase):
 
     def old(self, rel, text="old version\n"):
         """Make a skill file look as if an earlier version had put it there."""
-        self.put(rel, text)
+        self.put(rel, text.encode())
         path = self.root / make_vault.RECORD
         record = json.loads(path.read_text(encoding="utf-8"))
         record["managed"][rel] = make_vault._sha(text.encode())

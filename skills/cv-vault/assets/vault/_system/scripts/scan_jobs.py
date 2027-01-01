@@ -767,8 +767,8 @@ class Files:
 
     def save(self, today: str) -> str:
         text = report(self.state, self.leads, self.firms, self.settings, today, self.known)
-        self.memory.write_text(json.dumps(self.state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-        self.note.write_text(text, encoding="utf-8")
+        self.memory.write_text(json.dumps(self.state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+        self.note.write_text(text, encoding="utf-8", newline="\n")
         return text
 
 
