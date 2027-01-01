@@ -1,7 +1,7 @@
 {
   "name": "cv-vault",
   "version": "1.0.0",
-  "description": "Keep your career as plain notes, each fact with its proof, and build every CV, cover letter, application and interview answer from them.",
+  "description": "Keep your career as plain notes, each fact linked to its source, and build every CV, cover letter, application and interview answer from them.",
   "author": {
     "name": "Travis Carlson",
     "url": "https://github.com/travisrcarlson"

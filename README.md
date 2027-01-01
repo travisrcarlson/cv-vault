@@ -1,10 +1,10 @@
 # CV vault
 
-**Your whole career in one folder, every fact with its proof, and every CV, cover letter and interview answer built from it.**
+**Your whole career in one folder, every fact linked to its source, and every CV, cover letter and interview answer built from it.**
 
-CV vault is a skill for Claude and other AI agents. You give it your pile of old CVs and certificates. It turns them into plain notes, one for each job, course and result, and links each fact to the paper that proves it. From then on it writes your applications from those notes, and nothing else.
+CV vault is a skill for Claude and other AI agents. You give it your pile of old CVs and certificates. It turns them into plain notes, one for each job, course and result, and links each fact to the paper it comes from. From then on it writes your applications from those notes, and nothing else.
 
-Why bother? Because an AI that writes your CV from memory makes things up, and you are the one in the interview. Here, a line gets into your CV only when a document proves it or you have confirmed it.
+Why bother? Because an AI that writes your CV from memory makes things up, and you are the one in the interview. Here, a line gets into your CV only when one of your papers backs it or you have confirmed it.
 
 <img src="docs/images/sample-cv.png" alt="A one-page CV for the made-up Robin Ashdown, built by the skill" width="460">
 
@@ -62,7 +62,7 @@ flowchart LR
   P["Your papers: CVs, certificates, letters"] -- "copied, never changed" --> R["raw/"]
   R -- "read, ranked and compared" --> N["Notes: one for each job, course and result"]
   Y["What you confirm"] --> N
-  N -- "only what is proven or confirmed" --> D["CV, letter, form answers"]
+  N -- "only what a paper backs or you confirm" --> D["CV, letter, form answers"]
   A["A job advert"] --> D
   D --> C["Checks"]
   C -- "you read it, you send it" --> E["Employer"]
@@ -77,7 +77,7 @@ Every CV is also read back the way employers' software does it. The check says i
 - The vault stays in the folder you choose. The skill has no server and no account, and collects nothing.
 - The AI you use does read your papers and notes to do its work. So they go to the company behind it, such as Anthropic for Claude, under the terms of your account with it.
 - Files whose names say pay, tax, bank, medical or identity are never opened when it searches your folders.
-- Pay, identity numbers and dates of birth stay out of the notes. So does any word you put on your own private list.
+- Pay, identity numbers and dates of birth stay out of the notes. So does any word you put on your own private list. A contract does state your pay, so you choose whether it is copied.
 - Only the job scan goes on the internet by itself, and it only reads public job lists. When you ask for a company profile, your AI looks that company up on the web.
 - Don't put your vault on GitHub or anywhere else that other people can read.
 

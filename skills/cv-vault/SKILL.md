@@ -1,6 +1,6 @@
 ---
 name: cv-vault
-description: Use when someone wants to write, tailor, shorten or check a CV or resume, write a cover letter or application answers, apply for a job from its advert, research an employer, look for job openings, practise for an interview, put old CVs, certificates and career papers in order, or settle which of two CVs is right; when they say "set up my CV vault"; and whenever the folder holds _system/cv-vault.yaml. Keeps one person's career as plain notes, each fact with its proof, and builds every document from facts that are proven or confirmed. Use it even when they only ask for "a quick CV" and never mention a vault. It prepares applications and never sends them.
+description: Use when someone wants to write, tailor, shorten or check a CV or resume, write a cover letter or application answers, apply for a job from its advert, research an employer, look for job openings, practise for an interview, put old CVs, certificates and career papers in order, or settle which of two CVs is right; when they say "set up my CV vault"; and whenever the folder holds _system/cv-vault.yaml. Keeps one person's career as plain notes, each fact linked to its source, and builds every document from facts that a paper backs or the person has confirmed. Use it even when they only ask for "a quick CV" and never mention a vault. It prepares applications and never sends them.
 license: MIT
 compatibility: Needs an agent that can read and write a folder on the person's computer and run Python 3.10 or later with PyYAML and python-docx. Word and PDF files also need pandoc, LibreOffice and poppler. Scanned papers need tesseract.
 metadata:
@@ -10,7 +10,7 @@ metadata:
 
 # CV vault
 
-A CV vault is one folder of plain notes that holds one person's career. Each fact is written once, in one note, with a link to the document that proves it. CVs, letters and form answers are built from those notes, so every line can be traced, and defended in an interview. The person is called "the owner" here.
+A CV vault is one folder of plain notes that holds one person's career. Each fact is written once, in one note, with a link to the paper it comes from. CVs, letters and form answers are built from those notes, so every line can be traced, and defended in an interview. The person is called "the owner" here.
 
 ## Find the vault first
 
@@ -52,7 +52,7 @@ Read a routine's file before you start it. Each is short, and holds lessons from
 
 ## Rules that always hold
 
-1. **No proof, no line.** A CV, letter or form answer uses only notes whose status is `verified`, `confirmed` or `own-record`. When a note says `to-confirm`, ask the owner first. A gap in a CV can be explained; an invented date can't.
+1. **No evidence, no line.** A CV, letter or form answer uses only notes whose status is `verified`, `confirmed` or `own-record`. When a note says `to-confirm`, ask the owner first. A gap in a CV can be explained; an invented date can't.
 2. **Ask, don't fill in.** If a day, a number or a title isn't in the evidence, ask, or leave it out. Never round up, and never turn "helped with" into "led".
 3. **Disagreements stay in sight.** When two sources differ, the better evidence wins and the other claim stays on the note.
 4. **A qualification not yet awarded is listed as expected**, with its date, in every CV, letter and form.
