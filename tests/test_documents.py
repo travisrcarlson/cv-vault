@@ -179,7 +179,9 @@ class Search(VaultCase):
         self.make("Papers/soup.txt", "soup")
         self.assertNotIn("isn't installed", run({"tesseract", "soffice"}))
         self.make("Papers/old.doc", "an old Word file")
-        self.assertIn("LibreOffice isn't installed here", run({"tesseract", "soffice"}))
+        said = run({"tesseract", "soffice"})
+        self.assertIn("LibreOffice isn't installed here", said)
+        self.assertNotIn("tesseract", said)                                 # it reads scans, and there is none
 
     def test_the_list_to_read_and_the_list_to_copy(self):
         self.make("Papers/Robin CV.docx", "a")

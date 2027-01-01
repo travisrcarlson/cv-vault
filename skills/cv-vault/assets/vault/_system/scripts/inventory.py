@@ -328,11 +328,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{counts['copy']} to copy, {counts['unsure']} not sure, {counts['duplicate']} the same file again, {counts['unreadable']} unreadable")
     for why, count in found.left_out.most_common():
         print(f"left out: {count} {why}")
-    if counts["unreadable"] or any("couldn't be read" in i.reason for i in found.items):
-        for program in ("pdftotext", "tesseract", "soffice"):
-            if not programs.find(program):
-                title, how = programs.PACKAGE[program]
-                print(f"{title} isn't installed here, and it is needed for {programs.NEEDED_FOR[program]}. With it, make the list again. To get it: {how}")
+    stuck = {i.path.suffix.lower() for i in found.items if i.action == "unreadable" or "couldn't be read" in i.reason}
+    for program, endings in (("pdftotext", {".pdf"}), ("tesseract", {".pdf"} | IMAGES), ("soffice", extract_text.OFFICE)):
+        if stuck & endings and not programs.find(program):
+            title, how = programs.PACKAGE[program]
+            print(f"{title} isn't installed here, and some of these files need it. With it, make the list again. To get it: {how}")
     if args.private_names:
         print("\n".join(f"private: {rel}" for rel in found.private))
     print(f"The list: {md.relative_to(ROOT).as_posix()}")
