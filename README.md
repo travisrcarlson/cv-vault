@@ -57,16 +57,7 @@ The notes are plain text. [Obsidian](https://obsidian.md), which is free, shows 
 
 ## How it works
 
-```mermaid
-flowchart LR
-  P["Your papers: CVs, certificates, letters"] -- "copied, never changed" --> R["raw/"]
-  R -- "read, ranked and compared" --> N["Notes: one for each job, course and result"]
-  Y["What you confirm"] --> N
-  N -- "only what a paper backs or you confirm" --> D["CV, letter, form answers"]
-  A["A job advert"] --> D
-  D --> C["Checks"]
-  C -- "you read it, you send it" --> E["Employer"]
-```
+<img src="docs/images/how-it-works.svg" alt="Your papers are copied and read into notes, together with what you confirm. Your application is written from the notes for a job advert, and checked. You read it and send it yourself." width="820">
 
 Not every paper proves the same. A certificate counts for more than your own old CV, and a sentence that an AI wrote counts for nothing until you confirm it. When two papers disagree, the better one wins, and the note keeps both, so you can see what was decided and why.
 
