@@ -96,7 +96,7 @@ class Text(VaultCase):
                 self.assertEqual("the name alone" not in found, fine)
 
 
-@needs("pandoc", "soffice", "pdftotext")
+@needs("pandoc", "soffice", "pdftotext", "pdfinfo")
 class Files(VaultCase):
     def setUp(self):
         super().setUp()

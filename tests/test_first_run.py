@@ -100,7 +100,7 @@ class FirstRun(VaultCase):
         self.assertEqual(sorted(p.split("/")[-1] for p in found.private), sorted(PRIVATE))
         self.assertFalse(set(PRIVATE) & set(self.opened))
 
-    @needs("tesseract", "pdftoppm", "pdftotext", "pandoc", "soffice")
+    @needs("tesseract", "pdftoppm", "pdftotext", "pdfinfo", "pandoc", "soffice")
     def test_from_papers_to_a_cv_that_passes_every_check(self):
         _, table = inventory.write_list(self.search(), self.root / "_system" / "ingest")
         self.assertEqual(copy_sources.copy_approved(table, self.root, "Robin, 2 January 2027", pause=0), 9)
@@ -122,7 +122,7 @@ class FirstRun(VaultCase):
         with (self.root / "raw" / "manifest.csv").open(newline="", encoding="utf-8") as f:
             self.assertFalse({r["raw_path"].split("/")[-1] for r in csv.DictReader(f)} & set(PRIVATE))
 
-    @needs("pandoc", "soffice", "pdftotext")
+    @needs("pandoc", "soffice", "pdftotext", "pdfinfo")
     def test_what_a_careless_writer_would_do_is_caught(self):
         for rel in ("records/Offer letter - Calderbrook Water.pdf", "cvs/Robin Ashdown CV 2023.docx", "letters/Reference - Sam Field.pdf", "certificates/scan0007.pdf",
                     "certificates/First Aid at Work certificate.pdf", "certificates/BSc diploma.pdf", "certificates/Enrolment confirmation.pdf"):

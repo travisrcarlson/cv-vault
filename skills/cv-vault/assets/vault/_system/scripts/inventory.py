@@ -330,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"left out: {count} {why}")
     stuck = {i.path.suffix.lower() for i in found.items if i.action == "unreadable" or "couldn't be read" in i.reason}
     for program, endings in (("pdftotext", {".pdf"}), ("tesseract", {".pdf"} | IMAGES), ("soffice", extract_text.OFFICE)):
-        if stuck & endings and not programs.find(program):
+        if stuck & endings and programs.missing(program):
             title, how = programs.PACKAGE[program]
             print(f"{title} isn't installed here, and some of these files need it. With it, make the list again. To get it: {how}")
     if args.private_names:

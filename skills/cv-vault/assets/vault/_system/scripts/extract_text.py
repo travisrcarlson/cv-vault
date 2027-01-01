@@ -29,7 +29,7 @@ def _ocr(image: Path) -> str:
 def _pdf(path: Path, pages: int | None) -> str:
     last = ["-l", pages] if pages else []
     try:
-        text = programs.run("pdftotext", "-layout", *last, path, "-")
+        text = programs.run("pdftotext", "-enc", "UTF-8", "-layout", *last, path, "-")
     except programs.Failed:                 # a damaged text layer: read the page as a picture
         text = ""
     if len(text.strip()) >= 20:

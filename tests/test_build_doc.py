@@ -14,7 +14,7 @@ import vault_check
 HEAD = "---\ntype: %s\nuses:\n- '[[Profile]]'\n---\n"
 
 
-@needs("pandoc", "soffice", "pdftotext")
+@needs("pandoc", "soffice", "pdftotext", "pdfinfo")
 class Build(VaultCase):
     def build(self, text, name="Robin Ashdown - CV", **more):
         md = self.tmp / f"{name}.md"
@@ -22,7 +22,7 @@ class Build(VaultCase):
         return build_doc.build(md, root=self.root, **more)
 
     def text(self, result):
-        return programs.run("pdftotext", "-raw", result.pdf, "-")
+        return programs.run("pdftotext", "-enc", "UTF-8", "-raw", result.pdf, "-")
 
     def size(self, result):
         return build_doc.docx.Document(str(result.docx)).styles["Normal"].font.size.pt

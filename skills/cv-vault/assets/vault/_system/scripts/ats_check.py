@@ -133,7 +133,7 @@ def check_word(path: Path) -> list[str]:
 
 
 def check_pdf(path: Path, word: Path | None = None) -> list[str]:
-    text, found = programs.run("pdftotext", "-raw", path, "-"), []
+    text, found = programs.run("pdftotext", "-enc", "UTF-8", "-raw", path, "-"), []
     if len(text.split()) < 50:
         return ["hardly any readable text"]
     if odd := {hex(ord(c)) for c in ODD.findall(text)}:
