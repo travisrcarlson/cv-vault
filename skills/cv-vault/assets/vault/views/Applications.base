@@ -1,0 +1,50 @@
+filters: 'note.type == "application"'
+views:
+  - type: table
+    name: Active
+    filters:
+      and:
+        - 'stage != "accepted"'
+        - 'stage != "rejected"'
+        - 'stage != "withdrawn"'
+        - 'stage != "closed"'
+    groupBy:
+      property: stage
+      direction: ASC
+    order:
+      - file.name
+      - organisation
+      - position
+      - family
+      - deadline
+      - follow-up
+      - stage
+    sort:
+      - property: follow-up
+        direction: ASC
+      - property: deadline
+        direction: ASC
+  - type: table
+    name: All
+    order:
+      - file.name
+      - organisation
+      - position
+      - applied
+      - stage
+      - outcome
+    sort:
+      - property: applied
+        direction: DESC
+  - type: table
+    name: Linked here
+    filters: 'file.hasLink(this.file)'
+    order:
+      - file.name
+      - position
+      - applied
+      - stage
+      - outcome
+    sort:
+      - property: applied
+        direction: DESC

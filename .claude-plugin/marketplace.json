@@ -1,0 +1,16 @@
+{
+  "name": "cv-vault",
+  "description": "A CV vault: your career as plain notes, each fact with its proof.",
+  "owner": {
+    "name": "Travis Carlson",
+    "url": "https://github.com/travisrcarlson"
+  },
+  "plugins": [
+    {
+      "name": "cv-vault",
+      "source": "./",
+      "description": "Keep your career as plain notes, each fact with its proof, and build every CV, cover letter, application and interview answer from them.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+# The fields and allowed values of the vault's notes.
+# Read by notes.py and vault_check.py. An update of the skill replaces this file.
+
+wiki_common: [type, status, evidence, updated]
+# to_find: the document still to find. cv-names: other ways a CV writes this qualification.
+# The last three belong to company profiles on organisation notes.
+wiki_optional: [to_find, cv-names, profile-checked, in-one-line, main-obstacle]
+status: [verified, confirmed, own-record, to-confirm, superseded]
+
+types:
+  role: [organisation, title, start, end, location, basis]
+  assignment: [role, client, location, start, end]
+  qualification: [kind, issuer, awarded, expected, expires, hours]
+  achievement: [role, date, families, numbers]
+  skill: [category, level]
+  work: [kind, date, link]
+  organisation: [kind, sector]
+  role-family: [standing-cv, max-pages]
+  source: [file, rank, kind, doc-date]
+  profile: []
+  referees: []
+  application: [organisation, position, ref, family, found, deadline, applied, stage, follow-up, outcome, updated]
+
+# Application notes live under applications/ and do not take wiki_common.
+not_wiki: [application]
+
+folders:
+  role: wiki/roles
+  assignment: wiki/assignments
+  qualification: wiki/qualifications
+  achievement: wiki/achievements
+  skill: wiki/skills
+  work: wiki/work
+  organisation: wiki/organisations
+  role-family: wiki/role-families
+  source: wiki/sources
+  profile: wiki
+  referees: wiki
+  application: applications
+
+# A field may also be left empty, and a list may hold several of the allowed values.
+enums:
+  role.basis: [full-time, part-time, contract, self-employed, reserve, volunteer, placement]
+  qualification.kind: [degree, diploma, certificate, licence, membership, course]
+  skill.category: [technical, management, leadership, soft, language]
+  work.kind: [publication, report, software, book, talk, design, training-material]
+  organisation.kind: [employer, issuer, client, target]
+  source.rank: [1, 2, 3, 4, 5]
+  application.stage: [watching, drafting, submitted, interview, offer, accepted, rejected, withdrawn, closed]
+
+dates:
+  full: [expires, deadline, follow-up, applied, found, updated, profile-checked]   # YYYY-MM-DD, so the views can count days
+  partial: [start, end, awarded, expected, date, doc-date]                          # YYYY, YYYY-MM or YYYY-MM-DD; never invent a day
+
+evidence_required: [role, assignment, qualification, achievement]

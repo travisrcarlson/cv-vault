@@ -1,0 +1,50 @@
+filters:
+  or:
+    - 'note.type == "role"'
+    - 'note.type == "assignment"'
+properties:
+  to_find:
+    displayName: Still to find
+views:
+  - type: table
+    name: Roles
+    filters: 'note.type == "role"'
+    order:
+      - file.name
+      - organisation
+      - title
+      - start
+      - end
+      - basis
+      - status
+      - to_find
+    sort:
+      - property: start
+        direction: DESC
+  - type: table
+    name: Assignments
+    filters: 'note.type == "assignment"'
+    order:
+      - file.name
+      - role
+      - client
+      - location
+      - start
+      - end
+      - status
+    sort:
+      - property: start
+        direction: DESC
+  - type: table
+    name: Timeline
+    order:
+      - file.name
+      - note.type
+      - start
+      - end
+      - organisation
+      - location
+      - status
+    sort:
+      - property: start
+        direction: DESC

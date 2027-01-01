@@ -1,0 +1,2 @@
+# Words the owner never wants written in this vault's notes or in anything made from them, one per line.
+# For example a project name under a confidentiality agreement. The privacy check looks for them.

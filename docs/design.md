@@ -95,6 +95,13 @@ cv-vault/                      the repository, which is also a Claude Code plugi
 4. The same in Google Antigravity, installed from GitHub.
 5. The repository's own rules: versions agree, links work, and the skill keeps to the upload limits.
 
+## Changed while building
+
+- The Claude app can add the repository by name, so most people need no file. The file stays as a second way in.
+- A new check compares each note's status with the rank of its evidence.
+- The checks remember what the notes said when a CV was built. In the first version they compared dates, and missed a change made on the same day.
+- The trial by a fresh Claude gave 27 points. The main ones: a letter was checked as if it were a CV, contact details were written down twice, and nothing said what to do when a required skill is missing. All are dealt with in 1.0.0.
+
 ## Who decided what
 
 - **Travis:** option A, and this design. The repository stays private until he has looked through it.

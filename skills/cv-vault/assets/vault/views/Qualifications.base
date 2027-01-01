@@ -1,0 +1,54 @@
+filters: 'note.type == "qualification"'
+formulas:
+  days_left: 'if(expires, (date(expires) - today()).days, "")'
+properties:
+  formula.days_left:
+    displayName: Days left
+  to_find:
+    displayName: Still to find
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - issuer
+      - awarded
+      - expected
+      - expires
+      - status
+      - to_find
+    sort:
+      - property: awarded
+        direction: DESC
+  - type: table
+    name: Expiring
+    filters: 'if(expires, date(expires) <= today() + "180d", false)'
+    order:
+      - file.name
+      - issuer
+      - expires
+      - formula.days_left
+      - status
+    sort:
+      - property: expires
+        direction: ASC
+  - type: table
+    name: CV-ready
+    filters:
+      or:
+        - 'status == "verified"'
+        - 'status == "confirmed"'
+        - 'status == "own-record"'
+    order:
+      - file.name
+      - kind
+      - issuer
+      - awarded
+      - status
+    sort:
+      - property: awarded
+        direction: DESC

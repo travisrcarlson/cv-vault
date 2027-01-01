@@ -37,8 +37,8 @@ Each task ends with its tests passing and a commit.
 
 **Produces:** `new(folder: Path, name="", page="A4", spelling="British") -> list[str]`, raising `VaultError`; `update(folder: Path) -> dict[str, list[str]]` with keys `replaced`, `added`, `kept_copy`; `version_of(folder: Path) -> str`. Command line: `make_vault.py new <folder> [--name --page --spelling]`, `update <folder>`, `version [<folder>]`. `tests/helpers.py` gives `make_vault_for_test(case, **settings) -> Path`.
 
-- [ ] Tests: a new vault has every folder and file the structure check wants; the rules from `references/` are inside it; the name and page size land in `settings.yaml`; a folder that is already a vault is refused; a folder holding a file with the same name as a starter file is refused and nothing is written; an update replaces a script, keeps notes, settings, views, templates and `my-rules.md`, adds a missing starter file, and keeps a copy of a script the owner changed.
-- [ ] Write the script and the starter files. Managed files (scripts, `_system/rules/`, `schema.yaml`, `CLAUDE.md`, `AGENTS.md`) have their SHA-256 recorded in `_system/state/managed.json`.
+- [x] Tests: a new vault has every folder and file the structure check wants; the rules from `references/` are inside it; the name and page size land in `settings.yaml`; a folder that is already a vault is refused; a folder holding a file with the same name as a starter file is refused and nothing is written; an update replaces a script, keeps notes, settings, views, templates and `my-rules.md`, adds a missing starter file, and keeps a copy of a script the owner changed.
+- [x] Write the script and the starter files. Managed files (scripts, `_system/rules/`, `schema.yaml`, `CLAUDE.md`, `AGENTS.md`) have their SHA-256 recorded in `_system/state/managed.json`.
 
 ### Task 2: Notes and settings
 
@@ -46,7 +46,7 @@ Each task ends with its tests passing and a commit.
 
 **Produces:** `load_schema(root)`, `load_settings(root) -> dict` with every default filled in, `read_note(path) -> (fields, body)`, `validate(fields, schema) -> list[str]`, `write_note(path, fields, body, update=False, root=ROOT)`, `iter_notes(root)`, `rebuild_index(root) -> int`, `append_log(root, op, subject, lines)`, `console()` (UTF-8 output). Command line: `index`, `log`.
 
-- [ ] Tests carried over, with `assignment` in place of deployment; plus settings: missing file gives the defaults, a partial file is merged, `name-on-cv` falls back to `name`.
+- [x] Tests carried over, with `assignment` in place of deployment; plus settings: missing file gives the defaults, a partial file is merged, `name-on-cv` falls back to `name`.
 
 ### Task 3: The checks and the views
 
@@ -54,15 +54,15 @@ Each task ends with its tests passing and a commit.
 
 **Produces:** `check_<name>(root) -> list[str]` for structure, settings, raw, notes, privacy, bases, index, cited, expiry, duplicates, conflicts, outputs, ats, profiles. `structure --make` creates missing folders.
 
-- [ ] Tests carried over. New: identity numbers from several countries; phone numbers in several national styles, and dates or year ranges that must not be taken for one; a qualification not yet awarded must say "expected" or "in progress" in a CV; conflict copies from OneDrive, Dropbox and Syncthing.
+- [x] Tests carried over. New: identity numbers from several countries; phone numbers in several national styles, and dates or year ranges that must not be taken for one; a qualification not yet awarded must say "expected" or "in progress" in a CV; conflict copies from OneDrive, Dropbox and Syncthing.
 
 ### Task 4: Documents
 
 **Files:** create `_system/scripts/extract_text.py`, `inventory.py`, `copy_sources.py`; `tests/test_extract.py`, `test_inventory.py`, `test_copy.py`
 
-**Produces:** `extract_text.extract(path, pages=None) -> str`; `inventory.scan(sources, name, pinned=None, reader=first_text, read_limit=200) -> Found(items, left_out)`, `inventory.write_list(found, folder) -> (md, csv)`; `copy_sources.copy_approved(list_csv, root, approved_by, leave_out=()) -> int`, `copy_sources.file_one(path, folder, root) -> str`.
+**Produces:** `extract_text.extract(path, pages=None) -> str`; `inventory.scan(sources, names, pinned=None, reader=first_text, read_limit=200) -> Found(items, left_out, private, others)`, `inventory.write_list(found, folder) -> (md, csv)`; `copy_sources.copy_approved(list_csv, root, approved_by, leave_out=()) -> int`, `copy_sources.file_one(path, folder, root) -> str`.
 
-- [ ] Tests: papers named as pay, tax, medical or identity are never opened and only counted; a certificate that doesn't name the owner is listed as unsure; identical files collapse; the same name with other content gets ` - 2`; nothing is copied without an approval; a second run copies nothing; `file_one` moves from the inbox and refuses a file already in `raw/`.
+- [x] Tests: papers named as pay, tax, medical or identity are never opened and only counted; a certificate that doesn't name the owner is listed as unsure; identical files collapse; the same name with other content gets ` - 2`; nothing is copied without an approval; a second run copies nothing; `file_one` moves from the inbox and refuses a file already in `raw/`.
 
 ### Task 5: CVs and letters
 
@@ -70,7 +70,7 @@ Each task ends with its tests passing and a commit.
 
 **Produces:** `build(md, max_pages=None, ats=True) -> BuildResult(docx, pdf, pages, size, tables)`, raising `BuildError`; `ats_check.check(md, settings=None) -> list[str]`, `check_markdown(text, settings) -> list[str]`.
 
-- [ ] Tests carried over. New: Letter size from the settings; `built` is stamped on a CV; a missing tool gives one line; names with accents and apostrophes; a short form that is never explained is reported unless it is common or listed in the settings.
+- [x] Tests carried over. New: Letter size from the settings; `built` is stamped on a CV; a missing tool gives one line; names with accents and apostrophes; a short form that is never explained is reported unless it is common or listed in the settings.
 
 ### Task 6: The job scan
 
@@ -78,29 +78,29 @@ Each task ends with its tests passing and a commit.
 
 **Produces:** the 17 readers, `scan(root, web, today, only, workers)`, and the `drop` command, as in the original. An empty employer list gives one line saying how to fill it in.
 
-- [ ] Tests carried over with made-up employers and trades.
+- [x] Tests carried over with made-up employers and trades.
 
 ### Task 7: The instructions
 
 **Files:** create `skills/cv-vault/SKILL.md` and `references/` (setup, evidence, documents, applications, company-profiles, cvs-and-letters, job-scan, interviews, checks); `tests/test_repository.py`
 
-- [ ] Tests: front matter limits; every link between files resolves; every script and option named in the instructions exists; the version is the same everywhere.
+- [x] Tests: front matter limits; every link between files resolves; every script and option named in the instructions exists; the version is the same everywhere.
 
 ### Task 8: The made-up person
 
 **Files:** create `tools/make_examples.py`, `examples/robin-ashdown/**`; `tests/test_first_run.py`
 
-- [ ] Test: new vault → document search → approval → copy → notes → index → every check passes, with the payslip and passport files never opened.
+- [x] Test: new vault → document search → approval → copy → notes → index → every check passes, with the payslip and passport files never opened.
 
 ### Task 9: Packaging
 
 **Files:** create `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `README.md`, `LICENSE`, `CHANGELOG.md`, `.github/workflows/tests.yml`, `tools/package_skill.py`
 
-- [ ] `claude plugin validate .` passes; installing from the local folder works; `npx skills add . --list` finds the skill; the `.skill` file holds one folder with one `SKILL.md`.
+- [x] `claude plugin validate .` passes; installing from the local folder works; `npx skills add . --list` finds the skill; the `.skill` file holds one folder with one `SKILL.md`.
 
 ### Task 10: Trial by a fresh Claude
 
-- [ ] A Claude that has seen neither the original vault nor this conversation sets up a vault for Robin from an empty folder, applies for the made-up job and builds the CV and letter. Every place where the instructions failed it is fixed, with a test where a test can hold it.
+- [x] A Claude that has seen neither the original vault nor this conversation sets up a vault for Robin from an empty folder, applies for the made-up job and builds the CV and letter. Every place where the instructions failed it is fixed, with a test where a test can hold it.
 
 ### Task 11: GitHub
 

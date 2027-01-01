@@ -1,0 +1,30 @@
+filters: 'file.inFolder("wiki")'
+views:
+  - type: table
+    name: Sources by rank
+    filters: 'note.type == "source"'
+    groupBy:
+      property: rank
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - note.file
+      - doc-date
+    sort:
+      - property: doc-date
+        direction: DESC
+  - type: table
+    name: Records with no evidence
+    filters:
+      and:
+        - or:
+            - 'note.type == "role"'
+            - 'note.type == "assignment"'
+            - 'note.type == "qualification"'
+            - 'note.type == "achievement"'
+        - 'if(evidence, evidence.isEmpty(), true)'
+    order:
+      - file.name
+      - note.type
+      - status

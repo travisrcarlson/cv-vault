@@ -1,0 +1,42 @@
+# What the job scan looks for. Claude fills this in with the owner; _system/rules/job-scan.md says how.
+#
+# Small letters match the start of a word in any case: "hydrolog" finds Hydrology and Hydrologist.
+# Capitals match that exact word only: "GIS" never finds "Registrar". Put quotes round "ON", "NO" and "YES".
+
+# A title with one of these is in the owner's field, wherever the job is.
+# For example: [hydrolog, water quality, flood risk, GIS]
+field: []
+
+# Broader titles, counted only in the areas under "home". For example: [environmental, project manager, sampling]
+wider: []
+
+# A title with one of these whole words is never wanted. For example: [intern, internship, apprentice]
+drop: []
+
+# A group of employers (the second column of employers.csv) can add field words and words to drop, and can have
+# broader words of its own. For example:
+#   Charities:
+#     field: [programme manager]
+#     drop: [fundraiser]
+groups: {}
+
+# Where broader titles count, and areas that are only counted, not listed (for example, where the owner has no
+# right to work). Use the names under "places".
+home: [No fixed place]
+count_only: []
+
+# Areas, and the words that show a job is there. The first area that fits is used, so put home first. The last
+# one fits only when no other place is named, so keep "No fixed place" last. For example:
+#   Wales: [Wales, Cardiff, Swansea, Bangor]
+#   Rest of the United Kingdom: [United Kingdom, UK, GB, England, London, Scotland, Northern Ireland]
+places:
+  No fixed place: [Remote, Anywhere, Worldwide, Home-based, Home based]
+
+# Words asked of sites that can't give their whole list. An employer can have its own in employers.csv.
+search: []
+
+# Seconds to wait between two pages of the same site.
+pauses:
+  default: 1
+  apply.workable.com: 3
+  reliefweb.int: 2

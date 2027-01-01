@@ -1,0 +1,20 @@
+filters: 'note.type == "organisation"'
+properties:
+  in-one-line:
+    displayName: In one line
+  main-obstacle:
+    displayName: Main obstacle for me
+  profile-checked:
+    displayName: Checked
+views:
+  - type: table
+    name: Profiles
+    filters: 'if(note["profile-checked"], true, false)'
+    order:
+      - file.name
+      - in-one-line
+      - main-obstacle
+      - profile-checked
+    sort:
+      - property: file.name
+        direction: ASC

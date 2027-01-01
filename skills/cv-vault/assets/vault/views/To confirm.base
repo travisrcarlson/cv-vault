@@ -1,0 +1,30 @@
+filters: 'file.inFolder("wiki")'
+properties:
+  to_find:
+    displayName: Look for
+views:
+  - type: table
+    name: To confirm
+    filters: 'status == "to-confirm"'
+    groupBy:
+      property: note.type
+      direction: ASC
+    order:
+      - file.name
+      - to_find
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Still to find
+    filters: 'if(to_find, true, false)'
+    groupBy:
+      property: note.type
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - to_find
+    sort:
+      - property: file.name
+        direction: ASC
