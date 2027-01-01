@@ -1,5 +1,7 @@
 """Finding, copying and reading papers: inventory.py, copy_sources.py and extract_text.py."""
+import contextlib
 import csv
+import io
 import os
 import unittest
 from unittest import mock
@@ -153,6 +155,29 @@ class Search(VaultCase):
         text = inventory.write_list(found, self.tmp / "list", "2027-01-02")[0].read_text(encoding="utf-8")
         self.assertIn("- Papers/recipe 000.txt\n", text)
         self.assertIn("- and 3 more\n", text)
+
+    def test_a_scan_without_text_is_not_called_off_topic(self):
+        """No text says nothing about what a paper is: the scan reader may be missing."""
+        self.make("Papers/scan0007.pdf", "a scan")
+        self.make("Papers/soup.txt", "soup")
+        found = self.scan(text={"soup.txt": "soup"})
+        self.assertEqual((found.others, found.unread), (["Papers/soup.txt"], ["Papers/scan0007.pdf"]))
+        self.assertEqual(found.left_out["with no readable text, and nothing in their names"], 1)
+        text = inventory.write_list(found, self.tmp / "list", "2027-01-02")[0].read_text(encoding="utf-8")
+        self.assertLess(text.index("No text could be read"), text.index("- Papers/scan0007.pdf"))
+        self.assertLess(text.index("- Papers/scan0007.pdf"), text.index("Not about your career"))
+
+    def test_the_missing_scan_reader_is_named_only_when_it_matters(self):
+        def run(missing):
+            out, real = io.StringIO(), programs.find
+            with mock.patch.object(inventory, "ROOT", self.root), contextlib.redirect_stdout(out), \
+                    mock.patch.object(programs, "find", lambda name: None if name in missing else real(name)):
+                self.assertEqual(inventory.main([str(self.tmp / "Papers")]), 0)
+            return out.getvalue()
+        self.make("Papers/soup.txt", "soup")
+        self.assertNotIn("isn't installed", run({"tesseract", "soffice"}))
+        self.make("Papers/old.doc", "an old Word file")
+        self.assertIn("LibreOffice isn't installed here", run({"tesseract", "soffice"}))
 
     def test_the_list_to_read_and_the_list_to_copy(self):
         self.make("Papers/Robin CV.docx", "a")

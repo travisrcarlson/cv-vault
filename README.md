@@ -57,7 +57,7 @@ The notes are plain text. [Obsidian](https://obsidian.md), which is free, shows 
 
 ## How it works
 
-<img src="docs/images/how-it-works.svg" alt="Your papers are copied and read into notes, together with what you confirm. Your application is written from the notes for a job advert, and checked. You read it and send it yourself." width="820">
+<img src="docs/images/how-it-works.svg" alt="Your papers are copied and read into notes, together with what you confirm. Your application is written from the notes for a job advert, and checked. You read it and send it yourself." width="740">
 
 Not every paper proves the same. A certificate counts for more than your own old CV, and a sentence that an AI wrote counts for nothing until you confirm it. When two papers disagree, the better one wins, and the note keeps both, so you can see what was decided and why.
 

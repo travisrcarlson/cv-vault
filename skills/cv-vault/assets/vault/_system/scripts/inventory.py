@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True                  # no __pycache__ in a folder that may be synced
 import extract_text  # noqa: E402
 import notes  # noqa: E402
+import programs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 IMAGES = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
@@ -84,6 +85,7 @@ class Found(NamedTuple):
     left_out: Counter       # why: how many
     private: list[str]      # papers left out by name
     others: list[str] = []  # files that are not about the owner's career
+    unread: list[str] = []  # files with no readable text and nothing in their names: a scan, perhaps
 
 
 def sha256(path: Path) -> str:
@@ -202,7 +204,7 @@ def scan(sources: list[Path], names: list[str], pinned: dict[str, str] | None = 
     """Sort the documents in `sources`. `pinned` maps SHA-256 to raw path for content already in the vault."""
     pinned = pinned or {}
     items: list[Item] = []
-    left_out, private, others = Counter(), [], []
+    left_out, private, others, unread = Counter(), [], [], []
     first_by_hash: dict[str, str] = {}
     taken = {target.lower() for target in pinned.values()}
     opened = 0
@@ -238,12 +240,13 @@ def scan(sources: list[Path], names: list[str], pinned: dict[str, str] | None = 
                 items.append(Item(path, rel, digest, size, named or "?", "duplicate", "",
                                   f"same file as {original}" + ("" if same else ". The names differ, so one may be mislabelled")))
                 continue
-            category, action, reason = classify(path, names, reader(path))
+            text = reader(path)
+            category, action, reason = classify(path, names, text)
             if action == "private":
                 left_out["private papers, by their first page"] += 1
                 continue
             if not category:
-                others.append(rel)
+                (others if text else unread).append(rel)
                 continue
             target, n = target_for(category, path.name), 2
             while target.lower() in taken:
@@ -251,9 +254,10 @@ def scan(sources: list[Path], names: list[str], pinned: dict[str, str] | None = 
             taken.add(target.lower())
             first_by_hash[digest] = rel
             items.append(Item(path, rel, digest, size, category, action, target, reason))
-    if others:
-        left_out["not about your career"] = len(others)
-    return Found(items, left_out, private, others)
+    for why, rels in (("not about your career", others), ("with no readable text, and nothing in their names", unread)):
+        if rels:
+            left_out[why] = len(rels)
+    return Found(items, left_out, private, others, unread)
 
 
 # ---------------------------------------------------------------- the list
@@ -285,10 +289,11 @@ def write_list(found: Found, folder: Path, day: str | None = None) -> tuple[Path
             lines += [f"| {number} | {i.rel.replace('|', '-')} | {i.category} | {i.reason} |" for number, i in numbered[action]] + [""]
     if found.left_out:
         lines += ["## Left out", ""] + [f"- {count} {why}" for why, count in found.left_out.most_common()] + [""]
-    if found.others:
-        more = [f"- and {len(found.others) - 100} more"] if len(found.others) > 100 else []
-        lines += ["Not about your career, so not listed above. If one belongs in the vault after all, it can be filed by itself:", ""]
-        lines += [f"- {rel}" for rel in found.others[:100]] + more + [""]
+    for rels, intro in ((found.unread, "No text could be read in these, and their names say nothing. One may be a scan of a certificate, so look at them:"),
+                        (found.others, "Not about your career, so not listed above. If one belongs in the vault after all, it can be filed by itself:")):
+        if rels:
+            more = [f"- and {len(rels) - 100} more"] if len(rels) > 100 else []
+            lines += [intro, ""] + [f"- {rel}" for rel in rels[:100]] + more + [""]
     md.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return md, md.with_suffix(".csv")
 
@@ -322,6 +327,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{counts['copy']} to copy, {counts['unsure']} not sure, {counts['duplicate']} the same file again, {counts['unreadable']} unreadable")
     for why, count in found.left_out.most_common():
         print(f"left out: {count} {why}")
+    if found.unread or any("couldn't be read" in i.reason for i in found.items):
+        for program in ("pdftotext", "tesseract", "soffice"):
+            if not programs.find(program):
+                title, how = programs.PACKAGE[program]
+                print(f"{title} isn't installed here, and it is needed for {programs.NEEDED_FOR[program]}. With it, make the list again. To get it: {how}")
     if args.private_names:
         print("\n".join(f"private: {rel}" for rel in found.private))
     print(f"The list: {md.relative_to(ROOT).as_posix()}")

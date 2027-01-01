@@ -10,7 +10,7 @@ python3 _system/scripts/inventory.py "<folder>" ["<folder>" ...]
 
 It copies nothing. It writes a numbered list, `_system/ingest/Ingest list <date>.md`, with a `.csv` beside it. Papers whose names say pay, tax, bank, medical or identity are never opened, only counted. If the folder isn't connected yet, ask for access to read it, and say why.
 
-Show the owner the list in a few lines: how many of each kind, every file under "Not sure", and what was left out and why. Name the contracts and offer letters, because they state pay, and so will the copies in `raw/`. Then ask which numbers to leave out, and which "Not sure" files are theirs. Copy only after their yes, in the words they used:
+Show the owner the list in a few lines: how many of each kind, every file under "Not sure", every file with no readable text, and what was left out and why. Name the contracts and offer letters, because they state pay, and so will the copies in `raw/`. Then ask which numbers to leave out, and which "Not sure" files are theirs. Copy only after their yes, in the words they used:
 
 ```
 python3 _system/scripts/copy_sources.py list "_system/ingest/Ingest list 2027-01-02.csv" --approved-by "Robin, 2 January 2027" --leave-out 3,7 --also 12
