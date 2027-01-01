@@ -1,4 +1,5 @@
 """What the tests share: where the skill is, and a fresh vault for each test."""
+import os
 import shutil
 import sys
 import tempfile
@@ -20,8 +21,10 @@ NAME = "Robin Ashdown"
 
 
 def needs(*names: str):
-    """Skip a test where a free program it uses isn't installed."""
+    """Skip a test where a free program it uses isn't installed. With NO_SKIPS set, a missing program is an error."""
     missing = [n for n in names if not programs.find(n)]
+    if missing and os.environ.get("NO_SKIPS"):
+        raise SystemExit(f"missing: {', '.join(missing)}")
     return unittest.skipIf(missing, f"needs {', '.join(missing)}")
 
 

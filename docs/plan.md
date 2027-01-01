@@ -104,6 +104,6 @@ Each task ends with its tests passing and a commit.
 
 ### Task 11: GitHub
 
-- [ ] The check for private details passes on every file and commit.
-- [ ] Private repository made, pushed, tests run there, release with the `.skill` file.
-- [ ] Google Antigravity installs it from GitHub and repeats the first run.
+- [x] The check for private details passes on every file and commit.
+- [x] Private repository made, pushed, tests run there, release with the `.skill` file.
+- [x] Google Antigravity installs it from GitHub and repeats the first run. Every place where the instructions failed it is fixed too.

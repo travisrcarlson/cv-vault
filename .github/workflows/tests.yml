@@ -26,6 +26,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pandoc libreoffice-writer poppler-utils tesseract-ocr fonts-crosextra-carlito
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m unittest discover -s tests
+        env:
+          NO_SKIPS: 1
 
   notes:
     name: Notes and checks (${{ matrix.os }})
@@ -42,3 +44,35 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m unittest discover -s tests
+
+  # Installing LibreOffice takes minutes, so this one runs only when someone starts it: Actions, Tests, Run workflow.
+  # It uses the commands that programs.py tells people to type.
+  everything-elsewhere:
+    name: Everything, with Word, PDF and scans (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            install: |
+              foreach ($id in "JohnMacFarlane.Pandoc", "TheDocumentFoundation.LibreOffice", "oschwartz10612.Poppler", "UB-Mannheim.TesseractOCR") {
+                winget install $id --accept-source-agreements --accept-package-agreements --disable-interactivity
+              }
+          - os: macos-latest
+            install: |
+              brew install pandoc poppler tesseract
+              brew install --cask libreoffice
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ${{ matrix.install }}
+      - run: python skills/cv-vault/assets/vault/_system/scripts/programs.py
+      - run: python -m unittest discover -s tests
+        env:
+          NO_SKIPS: 1

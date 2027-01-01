@@ -24,4 +24,6 @@ Robin is a made-up environmental scientist with a real-looking pile of papers: t
 - The advert has a line that talks to AI tools. The skill shows it to you and doesn't follow it.
 - At the end there are a CV and a letter in Word and PDF, and a list of things only Robin can decide. Nothing has been sent.
 
+If a program is missing on your computer, it says so and does the rest. Without pandoc there is no Word or PDF file yet, and without tesseract nobody can read `scan0007.pdf`.
+
 `Robin Ashdown - CV.md` is an example of the plain text a CV is written in. The picture on the main page was built from it.
