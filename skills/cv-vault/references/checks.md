@@ -6,7 +6,7 @@
 python3 _system/scripts/vault_check.py lint
 ```
 
-It runs every check that needs no judgement, and prints `OK` or one problem on each line. To run some of them, name them: `vault_check.py notes privacy`. Lines under `expiry` are for the owner to know. There is nothing to fix there, so they don't count as a failure.
+It runs every check that needs no judgement, and prints `OK` or one problem on each line. To run some of them, name them: `vault_check.py notes privacy`. Lines under `expiry` and `files` are for the owner to know, and don't count as a failure.
 
 | Check | What it finds | What to do |
 |---|---|---|
@@ -21,13 +21,14 @@ It runs every check that needs no judgement, and prints `OK` or one problem on e
 | `duplicates` | the same qualification twice, or two resting on one certificate | ask which is right |
 | `copies` | second copies of a file, left by a sync service | compare them, and ask before anything goes |
 | `outputs` | a CV, letter or text whose notes changed after it was built, whose own text did, that uses a note it may not, or that shows an unfinished qualification as finished | correct and rebuild: [CVs and letters](cvs-and-letters.md) |
+| `files` | a CV or letter with no Word or PDF file yet, or with one that was made from an older text | build it again. If a program is missing, tell the owner which one, and not to send the old file |
 | `ats` | what application software would misread in a CV | the line says how |
 | `profiles` | an open application without a fresh company profile | [company profiles](company-profiles.md) |
 
 Then look for what a script can't see:
 
 - two notes that contradict each other;
-- CVs and texts that say something else than their notes, or something grander. Hold every line of each standing CV against its note once;
+- CVs and texts that say something else than their notes, or something grander. Hold every line of each standing CV against its note, as the end of [CVs and letters](cvs-and-letters.md) describes;
 - facts in applications already sent that have changed since: see "A fact turns out to be wrong" in [applications](applications.md);
 - confirmed facts that would help and that no CV uses;
 - jobs that overlap or leave a gap the owner should be ready to explain;
@@ -48,7 +49,7 @@ Answer from the notes and name the note, so that the owner can check. If the not
 The scripts and rules in `_system/` come from the cv-vault skill. `_system/cv-vault.yaml` says which version the vault has. To bring them up to date, run this from a newer copy of the skill:
 
 ```
-python3 scripts/make_vault.py update "<the vault's folder>"
+python3 "<the skill's folder>/scripts/make_vault.py" update "<the vault's folder>"
 ```
 
 If the shell on the owner's computer can't see the skill, clone it there first, outside the vault: `git clone --depth 1 https://github.com/travisrcarlson/cv-vault "$HOME/cv-vault"`.

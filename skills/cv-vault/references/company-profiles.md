@@ -20,7 +20,7 @@ It is done when `python3 _system/scripts/vault_check.py profiles` finds nothing,
 
 ## Rules
 
-- These are facts about the outside world, so the evidence ranks don't apply. A link does: mark it *(opened)* only if you read that page on the `profile-checked` date. If you worked from a copy the owner gave you, say so at the top.
+- These are facts about the outside world, so the evidence ranks don't apply. A link does: mark it *(opened)* only if you read that page on the `profile-checked` date. If you worked from a copy the owner gave you, say so at the top. Where the copy has no address for something, name the copy and its date, and don't borrow another page's address.
 - Retell news in a sentence or two and link it. Don't paste articles in.
 - Name opinion pieces, anonymous reviews and weak sources for what they are.
 - Public leaders by name and position only, and nothing private about anyone. No pay figures.

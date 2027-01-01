@@ -65,6 +65,14 @@ class Outputs(VaultCase):
         self.alpha()
         self.assertIn("needs type and uses", self.cv(uses=())[0])
 
+    def test_a_cv_that_is_not_built_yet_is_checked_all_the_same(self):
+        """Without pandoc a CV may wait for its Word file for weeks. Its mistakes can't wait."""
+        self.qualification("A - Alpha", status="to-confirm", updated="2026-12-01")
+        self.msc()
+        said = self.cv("References available on request.\n\n- MSc Hydrology, 2027\n", ("A - Alpha", MSC), built="")
+        self.assertEqual([next((w for w in ("not built yet", "leave it out", "uses a to-confirm note", 'say "expected"') if w in s), s) for s in said],
+                         ["not built yet", "leave it out", "uses a to-confirm note", 'say "expected"'])
+
     def test_letters_and_form_answers_are_checked_too(self):
         for kind in ("letter", "text"):
             with self.subTest(kind):
@@ -102,6 +110,34 @@ class Outputs(VaultCase):
             path.unlink(missing_ok=True)
             self.note(f"applications/{name}/{name}.md", {**fields, "type": "application", "organisation": "[[X]]", "stage": stage})
             self.assertEqual(len(self.cv(rel=f"applications/{name}/Robin Ashdown - CV.md")), problems)
+
+    def files(self):
+        return [p.split(": ", 1)[1] for p in vault_check.check_files(self.root)]
+
+    def test_word_and_pdf_files_that_are_missing_or_outdated(self):
+        self.alpha()
+        self.cv(built="")
+        self.assertEqual(self.files(), [])                                  # `outputs` says that it isn't built
+        self.cv()
+        self.assertEqual(self.files(), ["no Word or PDF file yet"])
+        md = self.root / "outputs/CV - Water.md"
+        for suffix in (".docx", ".pdf"):
+            self.put(f"outputs/CV - Water{suffix}")
+        notes.remember_build(md, self.root, (".docx", ".pdf"))
+        self.assertEqual(self.files(), [])
+        md.write_text(md.read_text(encoding="utf-8") + "A new line.\n", encoding="utf-8")
+        self.assertEqual(self.files(), [])                                  # `outputs` says that the text changed
+        notes.remember_build(md, self.root, (".docx",))                     # built again where LibreOffice is missing
+        self.assertEqual(self.files(), ["the PDF file is older than the text, so don't send it"])
+        notes.remember_build(md, self.root)                                 # and where pandoc is missing too
+        self.assertEqual(self.files(), ["the PDF file is older than the text, so don't send it"])
+        (self.root / "outputs/CV - Water.pdf").unlink()
+        self.assertEqual(self.files(), ["no PDF file yet"])
+
+    def test_form_answers_need_no_word_file(self):
+        self.alpha()
+        self.cv(kind="text")
+        self.assertEqual(self.files(), [])
 
     def test_the_cv_check_names_the_file(self):
         self.cv("## Key strengths\n\n- Text\n")

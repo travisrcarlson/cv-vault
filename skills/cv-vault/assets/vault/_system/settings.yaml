@@ -5,7 +5,7 @@ name-on-cv:               # only if the first line of a CV should differ, for ex
 other-names: []           # names on older papers, such as a name before marriage. Used only to find documents
 page: A4                  # A4 or Letter
 spelling: British         # British, American, Canadian, Australian and so on
-contact: [email, phone]   # what every CV must show above its first heading. Also possible: linkedin, website
+contact: [email, phone]   # what every CV must show above its first heading, next to town and country. Also possible: linkedin, website
 
 cv:
   max-pages: 2            # a role family can have its own limit

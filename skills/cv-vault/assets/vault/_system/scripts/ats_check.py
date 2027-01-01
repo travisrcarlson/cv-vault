@@ -166,9 +166,9 @@ def check(md: Path, settings: dict | None = None) -> list[str]:
 
 def main(argv: list[str]) -> int:
     notes.console()
-    if not argv:
+    if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
-        return 2
+        return 0 if argv else 2
     bad = False
     for name in argv:
         if not Path(name).is_file():

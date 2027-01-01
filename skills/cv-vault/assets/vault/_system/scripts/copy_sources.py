@@ -73,7 +73,7 @@ def copy_approved(list_csv: Path, root: Path, approved_by: str, leave_out: tuple
     if odd := [n for n in (*leave_out, *also) if n not in by_number]:
         raise ValueError(f"not on the list: {', '.join(map(str, odd))}")
     if odd := [n for n in also if by_number[n]["action"] not in ("unsure", "copy")]:
-        raise ValueError(f"only numbers under Not sure can be added, not {', '.join(map(str, odd))}")
+        raise ValueError(f"only numbers under Not sure can be added, not {', '.join(map(str, odd))}. File any other paper by itself, with: copy_sources.py file")
     wanted = [r for n, r in by_number.items() if n not in leave_out and (r["action"] == "copy" or n in also)]
     have = {r["sha256"] for r in load_manifest(root).values()}
     copied = 0

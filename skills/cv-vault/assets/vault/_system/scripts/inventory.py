@@ -85,7 +85,6 @@ class Found(NamedTuple):
     left_out: Counter       # why: how many
     private: list[str]      # papers left out by name
     others: list[str] = []  # files that are not about the owner's career
-    unread: list[str] = []  # files with no readable text and nothing in their names: a scan, perhaps
 
 
 def sha256(path: Path) -> str:
@@ -204,7 +203,7 @@ def scan(sources: list[Path], names: list[str], pinned: dict[str, str] | None = 
     """Sort the documents in `sources`. `pinned` maps SHA-256 to raw path for content already in the vault."""
     pinned = pinned or {}
     items: list[Item] = []
-    left_out, private, others, unread = Counter(), [], [], []
+    left_out, private, others = Counter(), [], []
     first_by_hash: dict[str, str] = {}
     taken = {target.lower() for target in pinned.values()}
     opened = 0
@@ -245,8 +244,12 @@ def scan(sources: list[Path], names: list[str], pinned: dict[str, str] | None = 
             if action == "private":
                 left_out["private papers, by their first page"] += 1
                 continue
-            if not category:
-                (others if text else unread).append(rel)
+            if not category and (text or path.suffix.lower() in extract_text.PLAIN):
+                others.append(rel)
+                continue
+            if not category:                            # a scan, perhaps, where the program that reads scans is missing
+                first_by_hash[digest] = rel
+                items.append(Item(path, rel, digest, size, "?", "unreadable", "", "no text could be read, and its name doesn't say what it is"))
                 continue
             target, n = target_for(category, path.name), 2
             while target.lower() in taken:
@@ -254,10 +257,9 @@ def scan(sources: list[Path], names: list[str], pinned: dict[str, str] | None = 
             taken.add(target.lower())
             first_by_hash[digest] = rel
             items.append(Item(path, rel, digest, size, category, action, target, reason))
-    for why, rels in (("not about your career", others), ("with no readable text, and nothing in their names", unread)):
-        if rels:
-            left_out[why] = len(rels)
-    return Found(items, left_out, private, others, unread)
+    if others:
+        left_out["not about your career"] = len(others)
+    return Found(items, left_out, private, others)
 
 
 # ---------------------------------------------------------------- the list
@@ -289,11 +291,10 @@ def write_list(found: Found, folder: Path, day: str | None = None) -> tuple[Path
             lines += [f"| {number} | {i.rel.replace('|', '-')} | {i.category} | {i.reason} |" for number, i in numbered[action]] + [""]
     if found.left_out:
         lines += ["## Left out", ""] + [f"- {count} {why}" for why, count in found.left_out.most_common()] + [""]
-    for rels, intro in ((found.unread, "No text could be read in these, and their names say nothing. One may be a scan of a certificate, so look at them:"),
-                        (found.others, "Not about your career, so not listed above. If one belongs in the vault after all, it can be filed by itself:")):
-        if rels:
-            more = [f"- and {len(rels) - 100} more"] if len(rels) > 100 else []
-            lines += [intro, ""] + [f"- {rel}" for rel in rels[:100]] + more + [""]
+    if found.others:
+        more = [f"- and {len(found.others) - 100} more"] if len(found.others) > 100 else []
+        lines += ["Not about your career, so not listed above. If one belongs in the vault after all, it can be filed by itself:", ""]
+        lines += [f"- {rel}" for rel in found.others[:100]] + more + [""]
     md.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return md, md.with_suffix(".csv")
 
@@ -327,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{counts['copy']} to copy, {counts['unsure']} not sure, {counts['duplicate']} the same file again, {counts['unreadable']} unreadable")
     for why, count in found.left_out.most_common():
         print(f"left out: {count} {why}")
-    if found.unread or any("couldn't be read" in i.reason for i in found.items):
+    if counts["unreadable"] or any("couldn't be read" in i.reason for i in found.items):
         for program in ("pdftotext", "tesseract", "soffice"):
             if not programs.find(program):
                 title, how = programs.PACKAGE[program]

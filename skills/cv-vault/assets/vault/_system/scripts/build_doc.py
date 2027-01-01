@@ -7,6 +7,8 @@ The files go beside the text. `type: letter` in the front matter gives the large
 `type: text`, for form answers and the like, gets its date and no Word or PDF file.
 Stops, and builds nothing, if the page limit is passed, if the text still holds an open question, a conflict note
 or a [[link]], or if it has a table, which application software misreads (--no-ats allows tables).
+Without pandoc the text is checked and dated, and its files wait. Without LibreOffice or poppler it makes the Word
+file only, and can't count the pages.
 Name, page size and limits come from _system/settings.yaml; a max-pages in the front matter comes first.
 """
 from __future__ import annotations
@@ -38,6 +40,7 @@ TEMPLATE = ROOT / "_system" / "templates" / "CV reference.docx"
 PAGES = {"a4": (210, 297), "letter": (215.9, 279.4)}        # millimetres
 LETTER_SIZES = (11.5, 11, 10.5, 10)
 FRONT = re.compile(r"\A---\r?\n.*?\r?\n---\r?\n", re.S)
+TABLE = re.compile(r"(?m)^.*\|.*\n(?=[ |:-]*\|)(?=[ |:-]*---)[ |:-]+$")
 
 
 class BuildError(RuntimeError):
@@ -47,9 +50,11 @@ class BuildError(RuntimeError):
 class BuildResult(NamedTuple):
     docx: Path | None
     pdf: Path | None
-    pages: int
+    pages: int              # 0 when nobody could count them
     size: str
     tables: int
+    limit: int | None = None
+    waits: str = ""         # the program that is missing, when a file couldn't be made
 
 
 # ---------------------------------------------------------------- changes to the Word file
@@ -129,7 +134,17 @@ def _no_ligatures(source: Path, target: Path, font: str = "Carlito"):
 
 # ---------------------------------------------------------------- building
 
-def _stamp(md: Path, raw: str, kind: str, root: Path) -> None:
+def _missing(*names: str) -> str:
+    """Which of these programs isn't installed, and how to get it. Nothing if all are."""
+    for name in names:
+        try:
+            programs.need(name)
+        except programs.Missing as error:
+            return str(error)
+    return ""
+
+
+def _stamp(md: Path, raw: str, kind: str, root: Path, made: tuple[str, ...] = ()) -> None:
     """Write today's date as `built` in a CV, letter or text, and remember what its notes said, so that the checks
     can tell when it has gone stale."""
     if kind not in ("cv", "letter", "text"):
@@ -139,7 +154,7 @@ def _stamp(md: Path, raw: str, kind: str, root: Path) -> None:
         re.sub(r"(?m)^(type:.*)$", rf"\1\nbuilt: {today}", head, count=1)
     if new != head:
         md.write_text(new + raw[len(head):], encoding="utf-8", newline="\n")
-    notes.remember_build(md, root)
+    notes.remember_build(md, root, made)
 
 
 def build(md: Path, max_pages: int | None = None, ats: bool = True, root: Path = ROOT) -> BuildResult:
@@ -161,13 +176,20 @@ def build(md: Path, max_pages: int | None = None, ats: bool = True, root: Path =
     limit = max_pages or fields.get("max-pages") or (settings["letter"]["max-pages"] if letter else settings["cv"]["max-pages"] if kind == "cv" else None)
     heading = re.search(r"^# (.+)$", text, re.M)
     name = settings["name"] or (heading.group(1).strip() if heading else md.stem)
-    word, pdf = md.with_suffix(".docx"), md.with_suffix(".pdf")
+    limit = int(limit) if limit else None
+    if waits := _missing("pandoc"):
+        if ats and TABLE.search(text):
+            raise BuildError(f"{md.name}: has a table, which application software misreads")
+        _stamp(md, raw, kind, root)
+        return BuildResult(None, None, 0, "", 0, limit, waits)
+    waits = _missing("soffice", "pdfinfo")                      # without these there is no PDF, and no page count
+    word, pdf, pages = md.with_suffix(".docx"), md.with_suffix(".pdf"), 0
     try:
         with tempfile.TemporaryDirectory() as tmp:          # build outside the vault; only a good result is copied in
             t = Path(tmp)
             (t / "in.md").write_text(text, encoding="utf-8", newline="\n")
             font = _print_font()
-            for points in LETTER_SIZES if letter else (None,):
+            for points in (None,) if not letter else LETTER_SIZES if not waits else (11,):
                 programs.run("pandoc", t / "in.md", "-f", "markdown-auto_identifiers", "--reference-doc", TEMPLATE, "-o", t / "out.docx")
                 document = docx.Document(str(t / "out.docx"))
                 _bullets(document)
@@ -177,6 +199,8 @@ def build(md: Path, max_pages: int | None = None, ats: bool = True, root: Path =
                 if points:
                     _letter(document, points)
                 document.save(str(t / "out.docx"))
+                if waits:
+                    break
                 _no_ligatures(t / "out.docx", t / "print.docx", font)
                 programs.run("soffice", f"-env:UserInstallation={t.as_uri()}/lo", "--headless", "--convert-to", "pdf", "--outdir", t, t / "print.docx")
                 if not (t / "print.pdf").is_file():
@@ -189,14 +213,15 @@ def build(md: Path, max_pages: int | None = None, ats: bool = True, root: Path =
             tables = len(docx.Document(str(t / "out.docx")).tables)
             if ats and tables:
                 raise BuildError(f"{md.name}: has {tables} table(s), which application software misreads")
-            if limit and pages > int(limit):
+            if limit and pages > limit:
                 raise BuildError(f"{md.name}: {pages} pages, and the limit is {limit}. Cut words rather than shrink the text")
             shutil.copyfile(t / "out.docx", word)
-            shutil.copyfile(t / "out.pdf", pdf)
+            if not waits:
+                shutil.copyfile(t / "out.pdf", pdf)
     except (programs.Missing, programs.Failed) as error:
         raise BuildError(str(error)) from None
-    _stamp(md, raw, kind, root)
-    return BuildResult(word, pdf, pages, "A4" if size == "a4" else "Letter", tables)
+    _stamp(md, raw, kind, root, (".docx",) if waits else (".docx", ".pdf"))
+    return BuildResult(word, None if waits else pdf, pages, "A4" if size == "a4" else "Letter", tables, limit, waits)
 
 
 def main() -> int:
@@ -211,7 +236,16 @@ def main() -> int:
     except (BuildError, OSError) as error:
         print(f"STOPPED: {error}")
         return 1
-    print(f"{r.docx.name} and {r.pdf.name}: {r.pages} page(s), {r.size}" if r.docx else f"{a.md.name}: dated. A text needs no Word or PDF file")
+    if r.pdf:
+        print(f"{r.docx.name} and {r.pdf.name}: {r.pages} page(s), {r.size}")
+    elif r.docx:
+        print(f"{r.docx.name}: made, but there is no PDF, and nobody counted the pages."
+              + (f" Look at it in Word: the limit is {r.limit} page(s)." if r.limit else "") + f" {r.waits}")
+    elif r.waits:
+        print(f"{a.md.name}: checked and dated, but there is no Word or PDF file yet. {r.waits}")
+        return 1
+    else:
+        print(f"{a.md.name}: dated. A text needs no Word or PDF file")
     return 0
 
 

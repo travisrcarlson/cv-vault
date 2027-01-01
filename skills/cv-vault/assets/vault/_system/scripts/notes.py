@@ -179,6 +179,7 @@ def write_note(path: Path, fields: dict, body: str, update: bool = False, root: 
 
 BUILT = "_system/state/built.json"
 OWN_TEXT = "(its own text)"
+FILES = {".docx": "(its Word file)", ".pdf": "(its PDF file)"}
 
 
 def fingerprint(path: Path) -> str:
@@ -199,14 +200,17 @@ def built_from(root: Path = ROOT) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
-def remember_build(md: Path, root: Path = ROOT) -> None:
-    """Keep what each note said when this was built, so that a later change shows, even on the same day."""
+def remember_build(md: Path, root: Path = ROOT, made: tuple[str, ...] = ()) -> None:
+    """Keep what each note said when this was built, so that a later change shows, even on the same day. Also keep
+    which text its Word and PDF files come from: `made` has the endings of those made just now."""
     try:
         rel = Path(md).resolve().relative_to(Path(root).resolve()).as_posix()
     except ValueError:                          # a file outside the vault
         return
-    names, state = set(used(read_note(md)[0])), built_from(root)
-    state[rel] = {OWN_TEXT: fingerprint(Path(md)), **{p.stem: fingerprint(p) for p, _, _ in iter_notes(root) if p.stem in names}}
+    names, state, own = set(used(read_note(md)[0])), built_from(root), fingerprint(Path(md))
+    files = {key: own if ending in made else state.get(rel, {}).get(key) for ending, key in FILES.items()}
+    state[rel] = {OWN_TEXT: own, **{key: code for key, code in files.items() if code},
+                  **{p.stem: fingerprint(p) for p, _, _ in iter_notes(root) if p.stem in names}}
     (root / BUILT).parent.mkdir(parents=True, exist_ok=True)
     (root / BUILT).write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
@@ -282,7 +286,7 @@ def main(argv: list[str]) -> int:
         print(f"log: {argv[1]} | {argv[2]}")
         return 0
     print(__doc__)
-    return 2
+    return 0 if argv[:1] in (["-h"], ["--help"]) else 2
 
 
 if __name__ == "__main__":

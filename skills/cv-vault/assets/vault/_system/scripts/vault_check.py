@@ -5,9 +5,9 @@
     python3 _system/scripts/vault_check.py <check> [<check>]  run some
     python3 _system/scripts/vault_check.py structure --make   make any missing folders
 
-Each check prints "<check> OK", or one problem per line. Exits 1 if there is something to fix. What `expiry` finds is
-for the owner to know, so it doesn't count.
-Checks: structure, settings, raw, notes, evidence, privacy, bases, index, cited, expiry, duplicates, copies, outputs, ats, profiles.
+Each check prints "<check> OK", or one problem per line. Exits 1 if there is something to fix. What `expiry` and
+`files` find is for the owner to know, so it doesn't count.
+Checks: structure, settings, raw, notes, evidence, privacy, bases, index, cited, expiry, duplicates, copies, outputs, files, ats, profiles.
 """
 from __future__ import annotations
 
@@ -421,17 +421,20 @@ def _ways(name: str, fields: dict) -> list[str]:
 
 def check_outputs(root: Path = ROOT) -> list[str]:
     """CVs, letters and texts are built from notes that may be used, and are not older than them.
-    A qualification not yet awarded must be shown as expected, in progress or due."""
+    A qualification not yet awarded must be shown as expected, in progress or due. One that isn't built yet is
+    checked as well."""
     byname = {path.stem: (path, fields) for path, fields, _ in notes.iter_notes(root)}
     problems, built_from = [], notes.built_from(root)
     for path in _outputs(root):
         rel = path.relative_to(root).as_posix()
         fields, body = notes.read_note(path)
         built, uses, then = str(fields.get("built") or ""), notes.used(fields), built_from.get(rel, {})
-        if not notes.FULL_DATE.match(built) or not uses:
-            problems.append(f"{rel}: needs type and uses (the notes it rests on), and then build_doc.py, which dates it")
-            continue
-        if then and then[notes.OWN_TEXT] != notes.fingerprint(path):
+        dated = bool(notes.FULL_DATE.match(built))
+        if not fields.get("type") or not uses:
+            problems.append(f"{rel}: needs type and uses (the notes it rests on) in its front matter")
+        elif not dated:
+            problems.append(f"{rel}: not built yet: run build_doc.py on it")
+        if dated and then and then[notes.OWN_TEXT] != notes.fingerprint(path):
             problems.append(f"{rel}: its text changed after it was built")
         if re.search(r"(?i)references?\s+(?:are\s+)?available", body):
             problems.append(f"{rel}: takes a line to say references are available: leave it out")
@@ -442,7 +445,7 @@ def check_outputs(root: Path = ROOT) -> list[str]:
             source, note = byname[name]
             if note.get("status") in ("to-confirm", "superseded"):
                 problems.append(f"{rel}: uses a {note['status']} note: {name}")
-            if then[name] != notes.fingerprint(source) if name in then else str(note.get("updated") or "") > built:
+            if dated and (then[name] != notes.fingerprint(source) if name in then else str(note.get("updated") or "") > built):
                 problems.append(f"{rel}: {name} changed after this was built")
             if note.get("type") == "qualification" and note.get("expected") and not note.get("awarded"):
                 lines = [l for l in body.splitlines() if any(f" {w} " in f" {_plain(l)} " for w in _ways(name, note))]
@@ -450,6 +453,23 @@ def check_outputs(root: Path = ROOT) -> list[str]:
                     problems.append(f"{rel}: {name} is not awarded yet, and the line that names it was not found: "
                                     "add the wording used here to cv-names on its note")
                 problems += [f"{rel}: not awarded yet, so say \"expected\": {l.strip()[:90]}" for l in lines if not NOT_DONE.search(l)]
+    return problems
+
+
+def check_files(root: Path = ROOT) -> list[str]:
+    """CVs and letters whose Word or PDF file is missing, or was made from an older text. Happens where a program is
+    missing, or on a second computer."""
+    problems, built_from = [], notes.built_from(root)
+    for path in _outputs(root, ("cv", "letter")):
+        rel, own = path.relative_to(root).as_posix(), notes.fingerprint(path)
+        then = built_from.get(rel, {})
+        if not notes.FULL_DATE.match(str(notes.read_note(path)[0].get("built") or "")) or then.get(notes.OWN_TEXT, own) != own:
+            continue                                                    # `outputs` says that it has to be built
+        kinds = ((".docx", "Word"), (".pdf", "PDF"))
+        if missing := [kind for ending, kind in kinds if not path.with_suffix(ending).is_file()]:
+            problems.append(f"{rel}: no {' or '.join(missing)} file yet")
+        problems += [f"{rel}: the {kind} file is older than the text, so don't send it" for ending, kind in kinds
+                     if kind not in missing and then.get(notes.FILES[ending], own) != own]
     return problems
 
 
@@ -464,12 +484,15 @@ def check_ats(root: Path = ROOT) -> list[str]:
 CHECKS = {"structure": check_structure, "settings": check_settings, "raw": check_raw, "notes": check_notes,
           "evidence": check_evidence, "privacy": check_privacy, "bases": check_bases, "index": check_index, "cited": check_cited,
           "expiry": check_expiry, "duplicates": check_duplicates, "copies": check_conflict_copies,
-          "outputs": check_outputs, "ats": check_ats, "profiles": check_profiles}
-FOR_THE_OWNER = ("expiry",)                 # nothing to fix here, but something to tell the owner
+          "outputs": check_outputs, "files": check_files, "ats": check_ats, "profiles": check_profiles}
+FOR_THE_OWNER = ("expiry", "files")         # not mistakes, but something to tell the owner
 
 
 def main(argv: list[str]) -> int:
     notes.console()
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     make = "--make" in argv
     names = [a for a in argv if a != "--make"]
     unknown = [n for n in names if n not in CHECKS and n != "lint"]

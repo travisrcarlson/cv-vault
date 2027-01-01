@@ -24,7 +24,7 @@ A CV that an AI wrote or polished looks like rank 4 and is rank 5 until the owne
 | `to-confirm` | rank 5, or a disagreement that rank can't settle | not until the owner confirms it |
 | `superseded` | the owner no longer lists it | never |
 
-The status covers a note's main facts. For a role those are the title, the employer and the dates, so an offer letter makes it `verified`. It does not prove the duties and numbers in the text: each of those ends with its own source, and counts for as much as that source does.
+The status covers a note's main facts. For a role those are the title, the employer and the dates, so an offer letter makes it `verified`. It does not prove the duties and numbers in the text: each of those ends with its own source, and counts for as much as that source does. In the same way, a skill that only an old CV mentions is `own-record`, also when the job it was used in is `verified`.
 
 On organisation, role-family and source notes the ranks don't apply. They are `confirmed`, and `to-confirm` only while the owner has something to settle there.
 
@@ -101,7 +101,7 @@ One note for each thing an employer could ask about. Copy the template for its t
 For a batch of notes, let the script write them. It refuses a note with a wrong field and sets `updated`:
 
 ```python
-import sys; sys.path.insert(0, "_system/scripts")
+import sys; sys.path.insert(0, "_system/scripts"); sys.dont_write_bytecode = True
 from pathlib import Path
 import notes
 notes.write_note(Path("wiki/qualifications/Eastmere First Aid - First Aid at Work.md"),

@@ -10,7 +10,7 @@ python3 _system/scripts/inventory.py "<folder>" ["<folder>" ...]
 
 It copies nothing. It writes a numbered list, `_system/ingest/Ingest list <date>.md`, with a `.csv` beside it. Papers whose names say pay, tax, bank, medical or identity are never opened, only counted. If the folder isn't connected yet, ask for access to read it, and say why.
 
-Show the owner the list in a few lines: how many of each kind, every file under "Not sure", every file with no readable text, and what was left out and why. Name the contracts and offer letters, because they state pay, and so will the copies in `raw/`. Then ask which numbers to leave out, and which "Not sure" files are theirs. Copy only after their yes, in the words they used:
+Show the owner the list in a few lines: how many of each kind, every file under "Not sure" and "Could not be read", and what was left out and why. One that could not be read may be a scan of a certificate, so ask the owner what it is. Name the contracts and offer letters, because they state pay, and so will the copies in `raw/`. Then ask which numbers to leave out, and which "Not sure" files are theirs. Copy only after their yes, in the words they used:
 
 ```
 python3 _system/scripts/copy_sources.py list "_system/ingest/Ingest list 2027-01-02.csv" --approved-by "Robin, 2 January 2027" --leave-out 3,7 --also 12
@@ -41,7 +41,7 @@ Pay slips, tax, bank, medical and identity papers don't belong in the vault, and
    | Certificate, diploma, transcript | the exact title, the issuer, the date, hours or level, the expiry date | numbers that identify the person |
    | Confirmation of enrolment | the programme, and when it is expected to end | any hint that it is finished |
    | Contract, offer letter | job title, organisation, start date, full-time or part-time | pay, bank details, home address, identity numbers |
-   | Reference | who wrote it, in what position, what they say the owner did | their contact details. Ask the owner whether the writer has agreed to be a referee. Only then do the details go in `Referees.md` |
+   | Reference | who wrote it, in what position, what they say the owner did | their contact details. Ask the owner whether the writer has agreed to be a referee. Only then do the details go in `Referees.md`, which stays `to-confirm` while nobody is on it |
    | CV, cover letter, form | each role, date, duty and number, as a claim of rank 4 | pay history, date of birth |
 
 4. **Compare it with what is there.** A difference becomes a Conflict or a To confirm. A paper that answers a To find removes it.

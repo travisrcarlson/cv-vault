@@ -67,17 +67,20 @@ def run(name: str, *args, timeout: int = 170) -> str:
     return done.stdout
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if argv:
+        print(__doc__)
+        return 0 if argv[0] in ("-h", "--help") else 2
     missing = [name for name in NEEDED_FOR if not find(name)]
     for name, use in NEEDED_FOR.items():
         title, how = PACKAGE[name]
         print(f"{title}: " + ("here" if name not in missing else f"MISSING. Needed for {use}. To get it: {how}"))
     if missing:
         print("After installing one, open a new terminal or restart the app you work in. One that was already open may not find it.")
-    return int(bool(missing))
+    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

@@ -158,14 +158,16 @@ class Search(VaultCase):
 
     def test_a_scan_without_text_is_not_called_off_topic(self):
         """No text says nothing about what a paper is: the scan reader may be missing."""
-        self.make("Papers/scan0007.pdf", "a scan")
-        self.make("Papers/soup.txt", "soup")
+        for name in ("scan0007.pdf", "scan0007 (1).pdf"):
+            self.make(f"Papers/{name}", "a scan")
+        for name in ("soup.txt", "empty.txt"):
+            self.make(f"Papers/{name}", name)
         found = self.scan(text={"soup.txt": "soup"})
-        self.assertEqual((found.others, found.unread), (["Papers/soup.txt"], ["Papers/scan0007.pdf"]))
-        self.assertEqual(found.left_out["with no readable text, and nothing in their names"], 1)
+        self.assertEqual([(i.path.name, i.action) for i in found.items], [("scan0007.pdf", "unreadable"), ("scan0007 (1).pdf", "duplicate")])
+        self.assertEqual(found.others, ["Papers/empty.txt", "Papers/soup.txt"])
         text = inventory.write_list(found, self.tmp / "list", "2027-01-02")[0].read_text(encoding="utf-8")
-        self.assertLess(text.index("No text could be read"), text.index("- Papers/scan0007.pdf"))
-        self.assertLess(text.index("- Papers/scan0007.pdf"), text.index("Not about your career"))
+        self.assertIn("## Could not be read (1)", text)
+        self.assertIn("| Papers/scan0007.pdf | ? | no text could be read, and its name doesn't say what it is |", text)
 
     def test_the_missing_scan_reader_is_named_only_when_it_matters(self):
         def run(missing):

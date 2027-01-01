@@ -3,6 +3,8 @@ import csv
 import io
 import json
 import re
+import subprocess
+import sys
 import unittest
 import zipfile
 from pathlib import Path
@@ -88,6 +90,14 @@ class InstructionsMatchTheScripts(VaultCase):
                     seen.add(m.group(1))
         self.assertGreaterEqual(seen, {"make_vault.py", *(p.name for p in SCRIPTS.glob("*.py"))} - {"extract_text.py"})
 
+    def test_every_script_explains_itself(self):
+        for path in [*SCRIPTS.glob("*.py"), SKILL / "scripts/make_vault.py"]:
+            with self.subTest(path.name):
+                done = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True, encoding="utf-8", timeout=60)
+                self.assertEqual((done.returncode, done.stderr), (0, ""))
+                self.assertIn(path.name, done.stdout)
+        self.assertEqual(list(SCRIPTS.glob("__pycache__")), [])
+
     def test_checks_that_are_named_exist_and_all_are_explained(self):
         for page in INSTRUCTIONS:
             for names in re.findall(r"vault_check\.py ([a-z ]+)", read(page)):
@@ -157,7 +167,6 @@ class InstructionsMatchTheScripts(VaultCase):
 
 class ThePack(VaultCase):
     def test_it_holds_one_folder_with_one_skill_file(self):
-        import sys
         sys.path.insert(0, str(REPO / "tools"))
         import package_skill
         with zipfile.ZipFile(package_skill.package(self.tmp / "cv-vault.skill")) as z:

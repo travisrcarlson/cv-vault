@@ -42,7 +42,9 @@ Record pay nowhere but in the saved advert.
 
 ## 4. Write and build
 
-Follow [CVs and letters](cvs-and-letters.md). Start from the standing CV of the nearest role family. Write answers for the form in one file, `Form answers.md` with `type: text`: each question, its limit, and the answer.
+Follow [CVs and letters](cvs-and-letters.md). Start from the standing CV of the nearest role family. Write answers for the form in one file, `Form answers.md`: each question, its limit, and the answer.
+
+What the owner tells you on the way goes on the notes first. If it would help in every application of this kind, as a driving licence does, add it to the standing CV as well.
 
 ## 5. Hand it over
 

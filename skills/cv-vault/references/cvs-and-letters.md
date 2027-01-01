@@ -4,7 +4,7 @@ A CV or letter is written as a plain text file (`.md`). The script turns it into
 
 ## Where it goes
 
-- **A standing CV** for each role family, in `outputs/`, such as `outputs/CV - Water quality.md`. Its name goes in `standing-cv` on the role family's note.
+- **A standing CV** for each role family, in `outputs/`. The role family's note says which: `standing-cv: outputs/CV - Water quality.md`.
 - **A CV or letter for one job**, in that application's folder, such as `Robin Ashdown - CV.md`. The employer sees the file name.
 
 ## Write a CV
@@ -74,7 +74,25 @@ Same front matter, with `type: letter`. The name is the `#` heading, as on the C
 
 ## Answer a question on a form
 
-Put the answers in one file with `type: text` and `uses`. Count characters or words as the form does, and stay under the limit. Answer the question that is asked, in the first sentence. Then give the example. If the nearest story in the notes doesn't quite answer it, tell the owner and ask for a better one. Don't bend the story.
+Put the answers in one file, `Form answers.md`:
+
+```
+---
+type: text
+uses:
+  - "[[Calderbrook Water - Water Quality Scientist]]"
+  - "[[Sample turnaround cut from nine days to four]]"
+---
+# Form answers
+
+## Tell us about a time when you improved how something was done. (At most 100 words)
+
+In 2022 I cut the time from taking a sample to having its result from nine days to four. I changed the courier's route and the order of the tests in the laboratory. I know the numbers from the laboratory's own dates, before and after the change.
+
+*47 words.*
+```
+
+Count characters or words as the form does, and stay under the limit. Answer the question that is asked, in the first sentence. Then give the example. If the nearest story in the notes doesn't quite answer it, tell the owner and ask for a better one. Don't bend the story.
 
 ## Build and check
 
@@ -84,8 +102,9 @@ python3 _system/scripts/vault_check.py outputs ats privacy
 ```
 
 - Build CVs, letters and texts alike, and again after every change. A `type: text` gets no Word or PDF file, only its date, which the checks need.
+- If pandoc or LibreOffice is missing, the build still checks and dates the text, and says which file it couldn't make. Tell the owner, with the line that installs the program. Nobody has counted the pages then.
 - `vault_check.py ats` checks every CV that hasn't been sent. For one file by itself: `python3 _system/scripts/ats_check.py "<cv.md>"`.
 - The build stops when the text is over the limit. Then cut words: the oldest jobs first, then bullets that say the same twice. Smaller type makes it harder to read, and the limit is there for the reader. A role family or a file can have its own `max-pages`.
 - Look at the finished pages as a picture before you hand them over: page breaks, lone lines, an address that runs over.
-- Read every line once more and ask: could the owner explain this in an interview, and which note says so? Take out what fails.
+- Read every line once more with its note open, and ask three things. Does the note say this, about the same thing? Does the line say more than the note? Could the owner explain it in an interview? Lines go wrong where two facts share a sentence, because praise for one slides onto the other, and in closing phrases such as "across all sites". Take out what fails.
 - Tell the owner which words from the advert are missing from the CV and letter, and why.

@@ -2,7 +2,7 @@
 name: cv-vault
 description: Use when someone wants to write, tailor, shorten or check a CV or resume, write a cover letter or application answers, apply for a job from its advert, research an employer, look for job openings, practise for an interview, put old CVs, certificates and career papers in order, or settle which of two CVs is right; when they say "set up my CV vault"; and whenever the folder holds _system/cv-vault.yaml. Keeps one person's career as plain notes, each fact linked to its source, and builds every document from facts that a paper backs or the person has confirmed. Use it even when they only ask for "a quick CV" and never mention a vault. It prepares applications and never sends them.
 license: MIT
-compatibility: Needs an agent that can read and write a folder on the person's computer and run Python 3.10 or later with PyYAML and python-docx. Word and PDF files also need pandoc, LibreOffice and poppler. Scanned papers need tesseract.
+compatibility: Needs an agent that can read and write a folder on the person's computer and run Python 3.10 or later with PyYAML and python-docx. Word files also need pandoc. PDF files need LibreOffice and poppler too. Scanned papers need tesseract.
 metadata:
   author: Travis Carlson
   version: "1.0.0"
@@ -41,14 +41,17 @@ Read a routine's file before you start it. Each is short, and holds lessons from
 
 ## Where things are
 
-| Folder | Holds |
+| Where | What it holds |
 |---|---|
+| the vault's own folder | `Dashboard.md`, where the owner starts; `index.md`, a list of all notes; `log.md`; `Job leads.md`; `Interview stories.md` |
 | `raw/` | Copies of the owner's papers by kind, with `manifest.csv` listing their checksums. Only the scripts write here |
 | `wiki/` | The notes: one for each role, assignment, qualification, achievement, skill, piece of work, organisation and role family. `Profile.md` has the contact details, `Referees.md` the referees, `sources/Confirmations.md` what the owner has confirmed |
 | `applications/` | One folder for each application, `YYYY-MM Organisation - Position` |
 | `outputs/` | Standing CVs, one for each role family, and other texts ready for use |
 | `views/` | The lists that Obsidian shows on `Dashboard.md` |
 | `_system/` | `settings.yaml`, `my-rules.md`, `rules/`, `templates/`, `scripts/`, and `scan/` for the job scan |
+
+Run the scripts from the vault's own folder, in a shell that can see it. **On Windows, type `python` or `py` wherever these pages say `python3`.** Every script explains itself with `--help`. If a Python package is missing: `python3 -m pip install pyyaml python-docx`. Keep scratch files outside the vault.
 
 ## Rules that always hold
 
@@ -70,8 +73,6 @@ Read a routine's file before you start it. Each is short, and holds lessons from
 ## When a routine is done
 
 1. `python3 _system/scripts/notes.py index`, if a note was added or renamed.
-2. `python3 _system/scripts/vault_check.py notes evidence outputs privacy index`, and fix what it finds. [Checks](references/checks.md) says what each check means.
+2. `python3 _system/scripts/vault_check.py notes evidence outputs files privacy index`, and fix what it finds. [Checks](references/checks.md) says what each check means.
 3. `python3 _system/scripts/notes.py log <routine> "<subject>" "<what changed>"`.
 4. Tell the owner what they need to decide, then what changed. Name the note or file, so that they can open it.
-
-Run the scripts from the vault's own folder, in a shell that can see it. On Windows `python3` may be called `py` or `python`. Every script explains itself with `--help`. If a Python package is missing: `python3 -m pip install pyyaml python-docx`. Keep scratch files outside the vault.

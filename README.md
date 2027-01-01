@@ -74,7 +74,7 @@ Every CV is also read back the way employers' software does it. The check says i
 
 ## Good to know
 
-- **You need** Python 3.10 or later with two packages, `pyyaml` and `python-docx`. Word and PDF files also need [pandoc](https://pandoc.org/installing.html), [LibreOffice](https://www.libreoffice.org/download) and poppler, and scanned papers need tesseract. In the Claude desktop app these are normally there already. Elsewhere the skill tells you what is missing and how to get it.
+- **You need** Python 3.10 or later with two packages, `pyyaml` and `python-docx`. Word files also need [pandoc](https://pandoc.org/installing.html), PDF files need [LibreOffice](https://www.libreoffice.org/download) and poppler too, and scanned papers need tesseract. In the Claude desktop app these are normally there already. Elsewhere the skill tells you what is missing and how to get it. Until then it does the rest.
 - **CVs are in English** for now, on A4 or Letter paper, in British, American, Canadian or another spelling.
 - **One layout.** It is plain on purpose, because software has to read it. There are no designs to choose from.
 - **The job scan** reads 17 kinds of job site. Sites change, so one of them will stop working now and then. [Tell me](https://github.com/travisrcarlson/cv-vault/issues) when it does.

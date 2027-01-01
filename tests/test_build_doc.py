@@ -1,4 +1,7 @@
 """build_doc.py: Word and PDF files that fit the page, and that application software can read."""
+import contextlib
+import io
+import sys
 import unittest
 import zipfile
 from unittest import mock
@@ -6,6 +9,7 @@ from unittest import mock
 from helpers import NAME, VaultCase, needs, notes
 import build_doc
 import programs
+import vault_check
 
 HEAD = "---\ntype: %s\nuses:\n- '[[Profile]]'\n---\n"
 
@@ -100,6 +104,10 @@ class Build(VaultCase):
 
 
 class WithoutPrograms(VaultCase):
+    def without(self, *names):
+        real = programs.find
+        return mock.patch.object(programs, "find", lambda name: None if name in names else real(name))
+
     def test_a_text_gets_its_date_and_no_files(self):
         md = self.put("applications/2027-01 A - B/Form answers.md", HEAD % "text" + "# Form answers\n\nYes.\n")
         with mock.patch.object(programs, "find", lambda name: None):
@@ -108,10 +116,41 @@ class WithoutPrograms(VaultCase):
         self.assertEqual([p.name for p in md.parent.iterdir()], ["Form answers.md"])
         self.assertIn(md.relative_to(self.root).as_posix(), notes.built_from(self.root))
 
-    def test_a_missing_program_gives_one_line(self):
-        (self.tmp / "cv.md").write_text(f"# {NAME}\n", encoding="utf-8")
-        with mock.patch.object(programs, "find", lambda name: None), self.assertRaisesRegex(build_doc.BuildError, "^pandoc isn't installed.*winget install"):
-            build_doc.build(self.tmp / "cv.md", root=self.root)
+    def test_without_pandoc_a_cv_is_dated_and_its_files_wait(self):
+        md = self.put("outputs/CV - Water.md", HEAD % "cv" + f"# {NAME}\n\nText.\n")
+        with self.without("pandoc", "soffice"):
+            r = build_doc.build(md, root=self.root)
+        self.assertEqual((r.docx, r.pdf), (None, None))
+        self.assertRegex(r.waits, "^pandoc isn't installed.*winget install")
+        self.assertEqual(notes.read_note(md)[0]["built"], build_doc.dt.date.today().isoformat())
+        self.assertEqual([p.name for p in md.parent.iterdir()], ["CV - Water.md"])
+        self.assertEqual(vault_check.check_files(self.root), ["outputs/CV - Water.md: no Word or PDF file yet"])
+
+    def test_without_pandoc_a_faulty_text_still_stops_it(self):
+        for text in ("> [!question] To confirm\n> A date.\n", "See [[Calderbrook Water]].\n", "| a | b |\n|---|---|\n| 1 | 2 |\n"):
+            md = self.put("outputs/CV - Water.md", HEAD % "cv" + f"# {NAME}\n\n{text}")
+            with self.subTest(text), self.without("pandoc", "soffice"), self.assertRaises(build_doc.BuildError):
+                build_doc.build(md, root=self.root)
+            self.assertNotIn("built", md.read_text(encoding="utf-8"))
+
+    @needs("pandoc")
+    def test_without_libreoffice_there_is_a_word_file(self):
+        for kind in ("cv", "letter"):
+            md = self.put(f"outputs/Robin Ashdown - {kind}.md", HEAD % kind + f"# {NAME}\n\nText.\n")
+            with self.subTest(kind), self.without("soffice"):
+                r = build_doc.build(md, root=self.root)
+                self.assertTrue(r.docx.is_file())
+                self.assertIsNone(r.pdf)
+                self.assertRegex(r.waits, "^LibreOffice isn't installed")
+        self.assertEqual({p.split(": ", 1)[1] for p in vault_check.check_files(self.root)}, {"no PDF file yet"})
+
+    def test_what_it_prints(self):
+        md = self.put("outputs/CV - Water.md", HEAD % "cv" + f"# {NAME}\n\nText.\n")
+        out = io.StringIO()
+        with self.without("pandoc", "soffice"), mock.patch.object(build_doc, "ROOT", self.root), contextlib.redirect_stdout(out), \
+                mock.patch.object(sys, "argv", ["build_doc.py", str(md)]):
+            self.assertEqual(build_doc.main(), 1)
+        self.assertRegex(out.getvalue(), r"^CV - Water.md: checked and dated, but there is no Word or PDF file yet\. pandoc isn't installed")
 
 
 if __name__ == "__main__":

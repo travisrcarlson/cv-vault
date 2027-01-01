@@ -78,9 +78,9 @@ def extract(path: Path, pages: int | None = None) -> str:
 
 def main(argv: list[str]) -> int:
     notes.console()
-    if not argv:
+    if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
-        return 2
+        return 0 if argv else 2
     pages = int(argv[argv.index("--pages") + 1]) if "--pages" in argv else None
     try:
         print(extract(Path(argv[0]), pages))

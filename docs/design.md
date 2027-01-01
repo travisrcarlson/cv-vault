@@ -33,7 +33,7 @@ Travis built a vault that stops this for his own career: one folder of plain-tex
 ## Limits
 
 - Claude needs a folder on the owner's computer: the Claude desktop app, Claude Code, or another agent that can read and write files there.
-- The scripts need Python 3.10 or later with PyYAML and python-docx. Word and PDF files also need pandoc, LibreOffice and poppler. Scanned papers need tesseract.
+- The scripts need Python 3.10 or later with PyYAML and python-docx. Word files also need pandoc, and PDF files need LibreOffice and poppler too. Scanned papers need tesseract. Where one is missing, the rest still works.
 - When Claude works on a linked computer, its shell there sees the vault's folder and nothing else. So the scripts and rules are copied into the vault, and the vault records which version it has.
 - A skill uploaded to the Claude app may hold one `SKILL.md`, a name of at most 64 characters and a description of at most 1,024.
 
@@ -101,6 +101,7 @@ cv-vault/                      the repository, which is also a Claude Code plugi
 - A new check compares each note's status with the rank of its evidence.
 - The checks remember what the notes said when a CV was built. In the first version they compared dates, and missed a change made on the same day.
 - The trial by a fresh Claude gave 27 points. The main ones: a letter was checked as if it were a CV, contact details were written down twice, and nothing said what to do when a required skill is missing. All are dealt with in 1.0.0.
+- Google Antigravity then did the same job on Windows, without pandoc, LibreOffice and tesseract, and gave 14 points. The main ones: a CV that had no Word file yet was hardly checked, and a scan that nobody could read was listed as "not about your career". The letter also moved praise for Robin's records onto the training of volunteers, and the last read-through missed it. All are dealt with in 1.0.0.
 
 ## Who decided what
 
