@@ -16,6 +16,9 @@ import inventory
 import scan_jobs
 import vault_check
 
+sys.path.insert(0, str(REPO / "tools"))
+import package_skill  # noqa: E402
+
 INSTRUCTIONS = [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]
 PAGES = [*INSTRUCTIONS, REPO / "README.md", *sorted((REPO / "docs").glob("*.md")), *sorted((REPO / "examples").rglob("*.md"))]
 
@@ -166,9 +169,15 @@ class InstructionsMatchTheScripts(VaultCase):
 
 
 class ThePack(VaultCase):
+    def test_the_one_in_the_repository_is_up_to_date(self):
+        def content(path):
+            with zipfile.ZipFile(path) as z:
+                return {name: z.read(name) for name in z.namelist()}
+        there, now = REPO / "cv-vault.skill", content(package_skill.package(self.tmp / "cv-vault.skill"))
+        self.assertTrue(there.is_file())
+        self.assertEqual([n for n in {*content(there), *now} if content(there).get(n) != now.get(n)], [], "run: python3 tools/package_skill.py")
+
     def test_it_holds_one_folder_with_one_skill_file(self):
-        sys.path.insert(0, str(REPO / "tools"))
-        import package_skill
         with zipfile.ZipFile(package_skill.package(self.tmp / "cv-vault.skill")) as z:
             names, size = z.namelist(), sum(i.file_size for i in z.infolist())
         self.assertEqual({n.split("/")[0] for n in names}, {"cv-vault"})

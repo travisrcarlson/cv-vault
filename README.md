@@ -30,7 +30,7 @@ It never sends an application, signs in anywhere or writes to an employer. You d
 2. Choose **Add**, then **Add marketplace**, and type `travisrcarlson/cv-vault`.
 3. Add **cv-vault** from the list. Turn on **Sync automatically** if you want fixes to arrive by themselves.
 
-If you don't see *Add marketplace*, download `cv-vault.skill` from the [latest release](https://github.com/travisrcarlson/cv-vault/releases/latest) and choose **Add**, then **Upload plugin**. On a personal plan, *Code execution and file creation* has to be on, under Settings, Capabilities.
+If you don't see *Add marketplace*, [download `cv-vault.skill`](https://github.com/travisrcarlson/cv-vault/raw/main/cv-vault.skill) and choose **Add**, then **Upload plugin**. On a personal plan, *Code execution and file creation* has to be on, under Settings, Capabilities.
 
 **In Claude Code**, in a terminal:
 
@@ -102,9 +102,12 @@ I built this way of working for my own career first, with Claude, and then made 
 
 ```
 python3 -m pip install -r requirements-dev.txt
+python3 tools/package_skill.py
 python3 -m unittest discover -s tests
 claude plugin validate .
 ```
+
+The second line packs `cv-vault.skill` again. Do it after every change to the skill.
 
 Tests and examples use made-up people and employers. Please keep it that way in pull requests.
 

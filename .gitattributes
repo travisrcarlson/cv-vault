@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.docx binary
+*.skill binary
 *.pdf binary
 *.png binary
 *.jpg binary

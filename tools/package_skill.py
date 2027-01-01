@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Pack the skill into dist/cv-vault.skill, the one file that the Claude app takes.
+"""Pack the skill into cv-vault.skill, the one file that the Claude app takes. Run it after every change to the skill:
+a test compares the two.
 
     python3 tools/package_skill.py
 """
@@ -10,8 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 SKILL = REPO / "skills" / "cv-vault"
 
 
-def package(target: Path = REPO / "dist" / "cv-vault.skill") -> Path:
-    target.parent.mkdir(parents=True, exist_ok=True)
+def package(target: Path = REPO / "cv-vault.skill") -> Path:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(SKILL.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store":

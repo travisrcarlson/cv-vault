@@ -97,7 +97,7 @@ cv-vault/                      the repository, which is also a Claude Code plugi
 
 ## Changed while building
 
-- The Claude app can add the repository by name, so most people need no file. The file stays as a second way in.
+- The Claude app can add the repository by name, so most people need no file. The file stays as a second way in. It lies in the repository itself, and a test keeps it equal to the source, so an update needs no release.
 - A new check compares each note's status with the rank of its evidence.
 - The checks remember what the notes said when a CV was built. In the first version they compared dates, and missed a change made on the same day.
 - The trial by a fresh Claude gave 27 points. The main ones: a letter was checked as if it were a CV, contact details were written down twice, and nothing said what to do when a required skill is missing. All are dealt with in 1.0.0.
