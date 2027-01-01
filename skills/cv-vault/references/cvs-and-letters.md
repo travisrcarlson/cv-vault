@@ -118,4 +118,6 @@ A line stays only if all three answers are yes:
 2. Does the note say as much as the line does? Closing phrases such as "across all sites" often have no source.
 3. Could the owner explain it in an interview?
 
-This goes for what a letter says about the employer too. Correct what fails, build again, and tell the owner what you changed.
+This goes for what a letter says about the employer too.
+
+Correct what fails, most often by cutting words. Don't make a line exact by hanging dates and brackets on it: the notes hold those, and a letter has to read well. Then build again, and tell the owner what you changed.

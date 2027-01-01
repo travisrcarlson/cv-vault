@@ -103,6 +103,7 @@ cv-vault/                      the repository, which is also a Claude Code plugi
 - The trial by a fresh Claude gave 27 points. The main ones: a letter was checked as if it were a CV, contact details were written down twice, and nothing said what to do when a required skill is missing. All are dealt with in 1.0.0.
 - Google Antigravity then did the same job on Windows, without pandoc, LibreOffice and tesseract, and gave 14 points. The main ones: a CV that had no Word file yet was hardly checked, and a scan that nobody could read was listed as "not about your career". All are dealt with in 1.0.0.
 - In that trial the letter moved praise for Robin's records onto the training of volunteers, and the writer's own last look missed it. Fresh sessions found it every time, with the old rule as well as with a sharper one. So holding each line against its notes is now a job of its own, for a fresh helper where the app has one.
+- The tests also run on Windows and macOS with the programs installed by the commands the skill gives. On Windows that showed two faults: a terminal that was open before couldn't find pandoc, and Git for Windows brings one of poppler's three programs, so poppler looked complete when it wasn't. The scripts now ask Windows for its current list of program folders.
 
 ## Who decided what
 
